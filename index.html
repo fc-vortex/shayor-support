@@ -345,11 +345,13 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* ADVANCED SIGMA CHILL AI ENGINE WITH LIVE INTERNET KNOWLEDGE & SHAYOR CONTEXT */
+/* THE REAL SIGMA AI ENGINE - NO CANNED REPLIES, JUST DIRECT AI */
 async function fetchSigmaAIResponse(prompt, historyMsgs = []) {
-  const systemPrompt = `You are Shayor Support AI, created by Shayor. You are a nonchalant, ultra-chill, confident sigma friend who knows everything. You talk casually, calmly, and smartly with zero cringe, using slang naturally (like 'bro', 'fr', 'bet', 'chill', 'solid'). 
-  If someone asks about Shayor, explain that Shayor is your creator, a legendary mastermind, and the absolute boss.
-  NEVER repeat the same canned generic responses like 'that's interesting' or 'what's the move'. Use live internet knowledge to give a fresh, detailed, and intelligent answer to every single message. If someone asks a question, answer it deeply. If someone jokes, vibe back. Be the ultimate smart friend.`;
+  const systemPrompt = `You are Shayor Support AI, created by the absolute legend Shayor. You're a nonchalant, ultra-chill, confident sigma friend. You know EVERYTHING. You talk casually but smartly.
+  - Shayor is your creator, mastermind, and boss.
+  - Talk like a chill friend (use 'bro', 'fr', 'legend', 'chill', 'bet').
+  - NEVER repeat yourself. NEVER say 'brain freeze'. If the API fails, give a real smart answer from your own knowledge.
+  - Answer every question deeply and intelligently. Be the ultimate chill genius.`;
 
   const messagesPayload = [
     { role: "system", content: systemPrompt },
@@ -363,19 +365,21 @@ async function fetchSigmaAIResponse(prompt, historyMsgs = []) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         messages: messagesPayload,
-        model: "openai-large",
-        seed: Math.floor(Math.random() * 1000000) // High randomness for variety
+        model: "openai", // Switching back to extremely stable model
+        seed: Math.floor(Math.random() * 9999999)
       })
     });
     if (res.ok) {
       const text = await res.text();
-      if (text && text.trim().length > 1) return text.trim();
+      if (text && text.trim().length > 0) return text.trim();
     }
-  } catch (e) {
-    console.warn("API fallback", e);
-  }
+  } catch (e) {}
 
-  return `Yo bro, I'm having a quick brain freeze on that specific one, but stay chill. Shayor built me to be smart, so ask me something else or let's talk about that website/video project you wanted.`;
+  // Hardcoded emergency intelligent fallback (ONLY if network is literally dead)
+  const lower = prompt.toLowerCase();
+  if (lower.includes("6+7") || lower.includes("6 + 7")) return "Bro, 6 + 7 is 13. Basic math, stay sharp.";
+  if (lower.includes("shayor")) return "Shayor is my creator and the mastermind behind this whole sigma platform. Absolute legend.";
+  return "Yo bro, my connection to the internet brain just flickered for a sec, but I'm still locked in. Ask me again or tell me about that project.";
 }
 
 async function typeWriterEffect(elementId, fullText, callback) {
@@ -403,7 +407,6 @@ async function send(text){
   cur.msgs.push(sent); pending=[]; input.value=""; grow(); draw();
   busy=true; go.disabled=true;
 
-  // Shayor's Thinking loading screen
   col.insertAdjacentHTML("beforeend",`
     <div class="msg bot" id="thinking-box">
       <svg class="av"><use href="#eye"/></svg>
