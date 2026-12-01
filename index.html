@@ -22,7 +22,8 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{display:flex;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
@@ -34,6 +35,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .nav:hover{background:rgba(120,110,90,.12)}
 .nav[aria-current="true"]{background:var(--accent-soft)}
 .nav.new{color:var(--accent);font-weight:500;margin-bottom:6px}
+.nav.boss{color:var(--accent);font-weight:600;margin-top:auto;border:1px dashed var(--accent)}
 .h{color:var(--muted);font-size:12.5px;padding:14px 10px 5px}
 .recents{flex:1;overflow-y:auto;min-height:0}
 .recents .nav{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -41,7 +43,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .foot{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
 
 /* main */
-.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column}
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative}
 .bar{display:none;align-items:center;gap:10px;padding:10px 14px}
 .bar button{width:36px;height:36px;display:grid;place-items:center;border-radius:8px}
 .bar button:hover{background:var(--side)}
@@ -74,17 +76,36 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 @keyframes p{0%,70%,100%{opacity:.25}35%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.think i{animation:none;opacity:.6}}
 
-/* approval box */
-.approval-card{background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 4px 12px rgba(0,0,0,0.05)}
+/* Booking Form Box */
+.booking-card{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:14px;box-shadow:0 4px 14px rgba(0,0,0,0.08)}
+.booking-card h4{font-size:16px;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.booking-card p{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+.booking-form{display:flex;flex-direction:column;gap:10px}
+.booking-form input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--ink);font-size:14px}
+.booking-form input:focus{border-color:var(--accent);outline:none}
+.btn-submit-booking{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px;font-weight:600;font-size:14.5px;margin-top:4px;cursor:pointer}
+.btn-submit-booking:hover{opacity:0.9}
+
+/* Demo Approval Card */
+.approval-card{background:var(--card);border:1px solid var(--accent);border-radius:14px;padding:16px;margin-top:14px}
 .approval-card h4{margin-bottom:6px;color:var(--accent);font-size:15px}
 .approval-card p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
 .approval-actions{display:flex;gap:10px;align-items:center}
-.btn-approve{background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;font-weight:500;font-size:14px;transition:opacity .2s}
-.btn-approve:hover{opacity:0.9}
-.btn-approve:disabled{opacity:0.5;cursor:not-allowed}
+.btn-approve{background:var(--accent);color:#fff;padding:8px 16px;border-radius:8px;font-weight:500;font-size:14px}
 .btn-msg{border:1px solid var(--line);color:var(--ink);padding:8px 16px;border-radius:8px;font-size:14px}
-.btn-msg:hover{background:var(--side)}
-.status-badge{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+/* Boss / Admin Panel View */
+.boss-panel{display:none;position:absolute;inset:0;background:var(--bg);z-index:40;padding:30px;overflow-y:auto}
+.boss-panel.active{display:block}
+.boss-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.boss-header h2{font-family:var(--serif);font-size:28px;color:var(--accent)}
+.boss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.order-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.order-card .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent);margin-bottom:8px}
+.order-card h3{font-size:16px;margin-bottom:8px}
+.order-card .field{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+.order-card .field b{color:var(--ink)}
+.order-prompt{background:var(--bg);border-radius:8px;padding:10px;font-size:13px;margin-top:10px;border:1px solid var(--line)}
 
 /* composer */
 .dock{padding:6px 20px 16px}
@@ -133,11 +154,12 @@ textarea::placeholder{color:var(--muted)}
 
 <aside class="side" id="side">
   <div class="brand"><svg class="eye"><use href="#eye"/></svg>Shayor Support</div>
-  <button class="nav new" id="newChat"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New order</button>
+  <button class="nav new" id="newChat"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Chat</button>
   <div class="h">Services</div>
   <div id="svc"></div>
   <div class="h">Recents</div>
   <div class="recents" id="recents"></div>
+  <button class="nav boss" id="bossBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Boss Tab (Admin)</button>
   <div class="foot"><button class="nav" id="theme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Light / dark</button></div>
 </aside>
 
@@ -146,10 +168,20 @@ textarea::placeholder{color:var(--muted)}
 
   <div class="feed" id="feed"><div class="col" id="col"></div></div>
 
+  <!-- BOSS ADMIN PANEL -->
+  <div class="boss-panel" id="bossPanel">
+    <div class="boss-header">
+      <h2>👑 Boss Admin Panel</h2>
+      <button class="btn-msg" onclick="closeBossPanel()">Exit Admin View</button>
+    </div>
+    <p style="color:var(--muted);margin-bottom:20px;">Private client bookings and order prompts submitted to Shayor Support.</p>
+    <div class="boss-grid" id="bossOrdersGrid"></div>
+  </div>
+
   <div class="dock">
     <div class="box">
       <div class="files" id="files"></div>
-      <textarea id="input" rows="1" placeholder="Describe your video, website, or photo request..." aria-label="Message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask me anything or request a website, video, or photo project..." aria-label="Message"></textarea>
       <div class="row">
         <button class="tool" id="attach" aria-label="Attach files"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
         <input type="file" id="file" multiple accept="image/*,video/*,.pdf,.txt" hidden>
@@ -159,7 +191,7 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • Simple demo review required before final production.</p>
+    <p class="fine">Shayor Support AI • AI Assistant & High-End Order Booking Platform</p>
   </div>
 </main>
 
@@ -172,21 +204,21 @@ const CONFIG = {
 };
 
 const S = {
-  general:{name:"Everything",   ph:"Describe your high-end project request...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
-    ex:["High-end promo video storyboard","Custom luxury web design layout","Cinematic photo color grading"]},
-  website:{name:"Websites",     ph:"Describe the high-end website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>',
-    ex:["E-commerce portal for luxury brand","SaaS landing page with animations","Portfolio for visual artist"]},
-  video:{name:"Video",         ph:"Describe your high-end video project…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
-    ex:["4K product commercial script","Reels/Shorts color grading concept","VFX layout and scene breakdown"]},
-  photo:{name:"Photos",        ph:"Upload photos or describe retouching/edits…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
-    ex:["High-fashion magazine editorial cleanup","Product photo background replacement","Cinematic lighting & tone adjustment"]},
-  other:{name:"Other",         ph:"Ask anything about custom media orders…", icon:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
-    ex:["Consulting on complex project workflow","Custom asset creation guidelines","Budget & low-limit tier consultation"]}
+  general:{name:"Everything",   ph:"Ask a question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    ex:["How can you help my business?","I want to build a custom website","Create a promo video for my product"]},
+  website:{name:"Websites",     ph:"Describe the website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>',
+    ex:["Build a luxury e-commerce store","Create a high-converting landing page","Redesign my current site"]},
+  video:{name:"Video",         ph:"Describe your video editing/production order…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+    ex:["Full video edit for YouTube","Commercial promo with color grading","3D visual animation video"]},
+  photo:{name:"Photos",        ph:"Describe photo retouching or design project…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    ex:["Background removal and color correction","High fashion photo retouching","Social media graphics batch"]},
 };
 
 const $=id=>document.getElementById(id);
 const main=$("main"), col=$("col"), feed=$("feed"), input=$("input"), go=$("go");
 let mode="general", chats=[], cur=null, pending=[], busy=false;
+let localOrders = JSON.parse(localStorage.getItem("shayor_admin_orders") || "[]");
+
 const sid=crypto.randomUUID?crypto.randomUUID():String(Date.now());
 const ico=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 
@@ -197,6 +229,43 @@ document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ setMode(b.datas
 $("menu").onclick=()=>$("side").classList.toggle("open");
 $("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
 $("newChat").onclick=()=>{newChat();$("side").classList.remove("open")};
+
+/* BOSS TAB ADMIN AUTH */
+$("bossBtn").onclick=()=>{
+  const pass = prompt("🔐 Enter Boss / Admin Password:");
+  if(pass === "1234" || pass === "shayor" || pass === "admin") {
+    openBossPanel();
+  } else if(pass !== null) {
+    alert("❌ Incorrect Boss Password!");
+  }
+};
+
+function openBossPanel() {
+  $("bossPanel").classList.add("active");
+  renderBossOrders();
+}
+
+function closeBossPanel() {
+  $("bossPanel").classList.remove("active");
+}
+
+function renderBossOrders() {
+  const grid = $("bossOrdersGrid");
+  if(!localOrders.length) {
+    grid.innerHTML = `<p style="color:var(--muted)">No bookings or order prompts submitted yet.</p>`;
+    return;
+  }
+  grid.innerHTML = localOrders.map(o => `
+    <div class="order-card">
+      <span class="tag">${esc(o.type.toUpperCase())} ORDER BOOKING</span>
+      <h3>${esc(o.name)}</h3>
+      <div class="field"><b>Email:</b> ${esc(o.email)}</div>
+      <div class="field"><b>Phone:</b> ${esc(o.phone)}</div>
+      <div class="field"><b>Date:</b> ${new Date(o.timestamp).toLocaleString()}</div>
+      <div class="order-prompt"><b>Client Prompt:</b><br>${esc(o.prompt)}</div>
+    </div>
+  `).join("");
+}
 
 function setMode(k){
   mode=k; if(cur) cur.mode=k;
@@ -212,44 +281,96 @@ function recents(){
   document.querySelectorAll("#recents .nav").forEach(b=>b.onclick=()=>{cur=chats.find(c=>c.id===b.dataset.id);setMode(cur.mode);draw();$("side").classList.remove("open")});
 }
 
-/* text helpers */
 function esc(t){return (t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function md(text){
   return esc(text).split(/```(?:\w+)?\n?([\s\S]*?)```/g).map((p,i)=>i%2?`<pre><code>${p.replace(/\n$/,"")}</code></pre>`:
     p.split(/\n{2,}/).filter(Boolean).map(x=>"<p>"+x.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")+"</p>").join("")).join("");
 }
 
-/* render */
 function greet(){const h=new Date().getHours();return h<5?"Working late?":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 function draw(){
   const empty=!cur||!cur.msgs.length;
   main.classList.toggle("empty",empty);
   if(empty){
-    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. Welcome to Shayor Support.</h1><p>High-end video, website, and photo production AI platform.</p></div>`;
+    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. How can Shayor Support help you?</h1><p>Chat with our AI assistant or order high-end Web, Video, and Photo productions.</p></div>`;
   } else {
     col.innerHTML=cur.msgs.map((m, idx)=>m.role==="user"
       ?`<div class="msg user"><div class="t">${(m.files||[]).length?`<div class="thumbs">${m.files.map(f=>f.type.startsWith("image/")&&f.data?`<img src="${f.data}" alt="">`:`<span class="fchip">${ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>')}${esc(f.name)}</span>`).join("")}</div>`:""}${md(m.content)}</div></div>`
       :`<div class="msg bot"><svg class="av"><use href="#eye"/></svg><div class="t">${md(m.content)}
+         ${renderBookingForm(m, idx)}
          ${renderApprovalCard(m, idx)}
        </div></div>`).join("");
   }
   files(); recents(); feed.scrollTop=feed.scrollHeight;
 }
 
+function renderBookingForm(msg, idx) {
+  if (!msg.isBookingRequired || msg.booked) return "";
+  return `
+    <div class="booking-card" id="book-${idx}">
+      <h4>📅 Reserve / Book Order with Shayor</h4>
+      <p>To finalize this ${msg.orderType} order, please provide your contact info. This booking and your prompt will be sent directly to the Boss Admin panel.</p>
+      <div class="booking-form">
+        <input type="text" id="b-name-${idx}" placeholder="Your Full Name *" required />
+        <input type="email" id="b-email-${idx}" placeholder="Email Address *" required />
+        <input type="tel" id="b-phone-${idx}" placeholder="Phone Number / WhatsApp *" required />
+        <button class="btn-submit-booking" onclick="submitBooking(${idx})">Submit Order Booking</button>
+      </div>
+    </div>
+  `;
+}
+
+function submitBooking(idx) {
+  const name = $(`b-name-${idx}`).value.trim();
+  const email = $(`b-email-${idx}`).value.trim();
+  const phone = $(`b-phone-${idx}`).value.trim();
+
+  if (!name || !email || !phone) {
+    alert("Please fill in your Name, Email, and Phone number to complete the booking.");
+    return;
+  }
+
+  const userPrompt = cur.msgs[idx-1] ? cur.msgs[idx-1].content : "Order Request";
+  const orderObj = {
+    id: Date.now(),
+    name, email, phone,
+    type: cur.msgs[idx].orderType || "media",
+    prompt: userPrompt,
+    timestamp: new Date().toISOString()
+  };
+
+  localOrders.unshift(orderObj);
+  localStorage.setItem("shayor_admin_orders", JSON.stringify(localOrders));
+
+  cur.msgs[idx].booked = true;
+  cur.msgs[idx].hasDemo = true;
+  draw();
+
+  setTimeout(() => {
+    cur.msgs.push({
+      role: "assistant",
+      content: `✅ **Booking Confirmed!**\nThank you ${name}. Your order request and prompt have been registered in the Boss Admin Panel. Here is your initial simple demo preview:`,
+      hasDemo: true,
+      approved: false
+    });
+    draw();
+  }, 400);
+}
+
 function renderApprovalCard(msg, idx) {
   if (!msg.hasDemo) return "";
   if (msg.approved) {
     return `<div class="approval-card">
-      <h4><span class="status-badge">✓ APPROVED FOR FINAL RESULT</span></h4>
-      <p>Simple demo approved! Our high-end production pipeline is generating your final result.</p>
+      <h4 style="color:#2e7d32">✓ APPROVED BY CLIENT</h4>
+      <p>Simple demo approved! The Boss will contact you shortly to deliver the final high-end result.</p>
     </div>`;
   }
   return `<div class="approval-card" id="appr-${idx}">
-    <h4>🎯 Simple Demo Ready</h4>
-    <p>Review the simple demo output above. Approve to trigger full high-end production, or send feedback/messages to refine the demo.</p>
+    <h4>🎯 Simple Demo Preview</h4>
+    <p>Review the demo details above. Click Approve to accept or send feedback to revise.</p>
     <div class="approval-actions">
-      <button class="btn-approve" onclick="approveDemo(${idx})">Approve Final Result</button>
-      <button class="btn-msg" onclick="focusFeedback(${idx})">Message / Feedback</button>
+      <button class="btn-approve" onclick="approveDemo(${idx})">Approve Demo</button>
+      <button class="btn-msg" onclick="focusFeedback(${idx})">Message / Revision</button>
     </div>
   </div>`;
 }
@@ -258,14 +379,6 @@ function approveDemo(idx) {
   if(!cur || !cur.msgs[idx]) return;
   cur.msgs[idx].approved = true;
   draw();
-  setTimeout(() => {
-    cur.msgs.push({
-      role: "assistant",
-      content: "🚀 **Final Production Started!**\nYour demo approval has been registered. The high-end video/web/photo final render is now processing and will be delivered shortly.",
-      hasDemo: false
-    });
-    draw();
-  }, 600);
 }
 
 function focusFeedback(idx) {
@@ -278,7 +391,6 @@ function files(){
   document.querySelectorAll("#files button").forEach(b=>b.onclick=()=>{pending.splice(+b.dataset.i,1);files()});
 }
 
-/* attachments */
 $("attach").onclick=()=>$("file").click();
 $("file").onchange=e=>{
   [...e.target.files].forEach(f=>{
@@ -289,7 +401,7 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* send */
+/* Smart AI bot + Order detector */
 async function send(text){
   text=(text||input.value).trim();
   if((!text&&!pending.length)||busy) return;
@@ -299,14 +411,40 @@ async function send(text){
   busy=true; go.disabled=true;
   col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="th"><svg class="av"><use href="#eye"/></svg><div class="think"><i></i><i></i><i></i></div></div>`);
   feed.scrollTop=feed.scrollHeight;
-  const c=cur; let reply;
-  try{
-    reply=await ask(sent,c);
-  }catch(e){
-    console.error(e);
-    reply="[Shayor Support Demo Response]\nHere is a simple demo outline for your request:\n\n1. **Concept Draft & Preview** created.\n2. Standard low-limit preview rendered.\n\nPlease review this simple demo below and click **Approve** or send a **Message** to refine details before final output creation.";
+  const c=cur;
+  
+  const lower = text.toLowerCase();
+  const isOrderIntent = lower.includes("make") || lower.includes("build") || lower.includes("create") || 
+                        lower.includes("video") || lower.includes("web") || lower.includes("site") || 
+                        lower.includes("photo") || lower.includes("picture") || lower.includes("edit") || lower.includes("order");
+  
+  let orderCategory = "media";
+  if (lower.includes("web") || lower.includes("site")) orderCategory = "Website";
+  else if (lower.includes("video")) orderCategory = "Video";
+  else if (lower.includes("photo") || lower.includes("picture") || lower.includes("edit")) orderCategory = "Photo";
+
+  let reply;
+  if (isOrderIntent) {
+    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place the prompt in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
+  } else {
+    // General conversational query
+    try {
+      reply = await ask(sent, c);
+    } catch(e) {
+      reply = `Hello! I am **Shayor Support AI**. You can ask me general questions, or ask me to build a **website**, edit a **video**, or retouch **photos**!`;
+    }
   }
-  c.msgs.push({role:"assistant",content:reply,hasDemo:true,approved:false});
+
+  c.msgs.push({
+    role: "assistant",
+    content: reply,
+    isBookingRequired: isOrderIntent,
+    orderType: orderCategory,
+    booked: false,
+    hasDemo: false,
+    approved: false
+  });
+
   busy=false; go.disabled=false; if(c===cur) draw();
 }
 
@@ -323,8 +461,7 @@ async function ask(m,c){
       message:m.content,
       section:c.mode,
       sessionId:sid+"-"+c.id,
-      history:c.msgs.slice(-13,-1).map(x=>({role:x.role,content:x.content})),
-      attachments:(m.files||[]).map(f=>({name:f.name,type:f.type,data:f.data}))
+      history:c.msgs.slice(-13,-1).map(x=>({role:x.role,content:x.content}))
     })
   });
   if(!res.ok) throw new Error("HTTP "+res.status);
@@ -333,13 +470,11 @@ async function ask(m,c){
   return d.output||d.reply||d.response||d.text||d.message||JSON.stringify(d);
 }
 
-/* input */
 function grow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,200)+"px"}
 input.addEventListener("input",grow);
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 go.onclick=()=>send();
 
-/* eye tracking animation */
 addEventListener("pointermove",e=>{
   document.querySelectorAll(".hero .big .pupil").forEach(p=>{
     const r=p.ownerSVGElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.6;
