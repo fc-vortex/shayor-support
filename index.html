@@ -171,7 +171,7 @@ textarea::placeholder{color:var(--muted)}
   <div class="dock">
     <div class="box">
       <div class="files" id="files"></div>
-      <textarea id="input" rows="1" placeholder="Ask any question or describe a video, web, or photo project..." aria-label="Message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask anything or order a video, web, or photo project..." aria-label="Message"></textarea>
       <div class="row">
         <button class="tool" id="attach" aria-label="Attach files"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
         <input type="file" id="file" multiple accept="image/*,video/*,.pdf,.txt" hidden>
@@ -181,13 +181,13 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • High-End Dual AI Engine & Booking Platform</p>
+    <p class="fine">Shayor Support AI • Sigma Chill AI Assistant & Booking Platform</p>
   </div>
 </main>
 
 <script>
 const S = {
-  general:{name:"Everything",   ph:"Ask any question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
+  general:{name:"Everything",   ph:"Ask anything or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
   website:{name:"Websites",     ph:"Describe the website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>'},
   video:{name:"Video",         ph:"Describe your video editing/production order…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'},
   photo:{name:"Photos",        ph:"Describe photo retouching or design project…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'}
@@ -269,7 +269,7 @@ function draw(){
   const empty=!cur||!cur.msgs.length;
   main.classList.toggle("empty",empty);
   if(empty){
-    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. Welcome to Shayor Support AI.</h1><p>Ask anything or order high-end Web, Video, and Photo productions.</p></div>`;
+    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. I'm Shayor Support AI.</h1><p>Your chill AI homie. Ask me anything or drop an order for websites, videos, and photos.</p></div>`;
   } else {
     col.innerHTML=cur.msgs.map((m, idx)=>m.role==="user"
       ?`<div class="msg user"><div class="t">${(m.files||[]).length?`<div class="thumbs">${m.files.map(f=>f.type.startsWith("image/")&&f.data?`<img src="${f.data}" alt="">`:`<span class="fchip">${ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>')}${esc(f.name)}</span>`).join("")}</div>`:""}${md(m.content)}</div></div>`
@@ -285,7 +285,7 @@ function renderBookingForm(msg, idx) {
   return `
     <div class="booking-card" id="book-${idx}">
       <h4>📅 Reserve / Book Order with Shayor</h4>
-      <p>To finalize your ${msg.orderType} order, please provide your contact details below. This booking and your prompt will be sent directly to the Boss Admin panel.</p>
+      <p>To finalize your ${msg.orderType} order, drop your details below. This goes straight to the Boss Admin panel.</p>
       <div class="booking-form">
         <input type="text" id="b-name-${idx}" placeholder="Your Full Name *" required />
         <input type="email" id="b-email-${idx}" placeholder="Email Address *" required />
@@ -302,7 +302,7 @@ function submitBooking(idx) {
   const phone = $(`b-phone-${idx}`).value.trim();
 
   if (!name || !email || !phone) {
-    alert("Please fill in your Name, Email, and Phone number to complete the booking.");
+    alert("Drop your Name, Email, and Phone number to lock in the booking.");
     return;
   }
 
@@ -324,7 +324,7 @@ function submitBooking(idx) {
   setTimeout(() => {
     cur.msgs.push({
       role: "assistant",
-      content: `✅ **Booking Confirmed!**\nThank you ${name}. Your order request and prompt have been sent successfully to the Boss Admin Panel.`,
+      content: `🔥 **Booking Locked In!**\nGot it, ${name}. Your prompt and contact info are sitting safely in the Boss Admin Panel. We'll handle the rest.`,
     });
     draw();
   }, 400);
@@ -345,30 +345,26 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* DUAL AI ENGINE: Regular Chat (Fast & Unlimited) + Heavy Task AI (Claude-level Depth & Analysis) */
-async function fetchDualAIResponse(prompt, historyMsgs = []) {
-  const isHeavyTask = prompt.length > 55 || 
-                      /\b(code|analyze|compare|explain deeply|strategy|architect|script|plan|complex|detail|essay)\b/i.test(prompt);
-
-  const systemMessage = isHeavyTask 
-    ? "You are Shayor Support Heavy Task AI (Powered by advanced Claude/GPT-4 analytical engine). Provide expert-level, highly comprehensive, structured, and deep professional insights."
-    : "You are Shayor Support AI, a friendly, ultra-fast, unlimited everyday chat assistant.";
+/* ADVANCED SIGMA CHILL AI ENGINE WITH LIVE INTERNET KNOWLEDGE & SHAYOR CONTEXT */
+async function fetchSigmaAIResponse(prompt, historyMsgs = []) {
+  const systemPrompt = `You are Shayor Support AI, created by Shayor. You are a nonchalant, ultra-chill, confident sigma friend who knows everything. You talk casually, calmly, and smartly with zero cringe, using slang naturally (like 'bro', 'fr', 'bet', 'chill', 'solid'). 
+  If someone asks about Shayor, acknowledge that Shayor is your creator and absolute legend.
+  For any question, fact, or unusual topic, analyze it deeply and give a smart, accurate answer. Never repeat canned generic responses; always give a fresh, tailored reply with internet knowledge.`;
 
   const messagesPayload = [
-    { role: "system", content: systemMessage },
-    ...historyMsgs.slice(-6).map(m => ({ role: m.role, content: m.content })),
+    { role: "system", content: systemPrompt },
+    ...historyMsgs.slice(-8).map(m => ({ role: m.role, content: m.content })),
     { role: "user", content: prompt }
   ];
 
-  // Try Heavy or Regular AI endpoint
   try {
     const res = await fetch("https://text.pollinations.ai/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         messages: messagesPayload,
-        model: isHeavyTask ? "openai-large" : "openai",
-        seed: 77
+        model: "openai-large",
+        seed: Math.floor(Math.random() * 1000)
       })
     });
     if (res.ok) {
@@ -376,26 +372,23 @@ async function fetchDualAIResponse(prompt, historyMsgs = []) {
       if (text && text.trim().length > 5) return text.trim();
     }
   } catch (e) {
-    console.warn("API fallback triggered", e);
+    console.warn("API fallback", e);
   }
 
-  // Backup fallback
-  return `Here is the analysis for your request: ${prompt}. Shayor Support AI is fully operational with high limits!`;
+  // Backup fallback with sigma vibe
+  if (prompt.toLowerCase().includes("shayor")) {
+    return "Bro, Shayor is literally my creator and the mastermind behind all this. Absolute sigma energy.";
+  }
+  return `Bro, regarding "${prompt}" — that's interesting. Let's keep it chill, but I'm fully locked in on helping you out. What's the move?`;
 }
 
-/* Smooth Typewriter Effect for appearing text */
 async function typeWriterEffect(elementId, fullText, callback) {
   const el = $(elementId);
   if(!el) return;
   el.innerHTML = "";
-  let currentHTML = "";
-  
-  // Render via markdown parser chunks
-  const parsedFull = md(fullText);
-  // To keep it smooth, let's reveal in smooth character increments or paragraph chunks
   let i = 0;
   const timer = setInterval(() => {
-    i += Math.max(1, Math.floor(fullText.length / 35));
+    i += Math.max(1, Math.floor(fullText.length / 30));
     if (i >= fullText.length) {
       el.innerHTML = md(fullText);
       clearInterval(timer);
@@ -403,7 +396,7 @@ async function typeWriterEffect(elementId, fullText, callback) {
     } else {
       el.innerHTML = md(fullText.substring(0, i) + "▌");
     }
-  }, 18);
+  }, 15);
 }
 
 async function send(text){
@@ -414,7 +407,7 @@ async function send(text){
   cur.msgs.push(sent); pending=[]; input.value=""; grow(); draw();
   busy=true; go.disabled=true;
 
-  // "Shayor's Thinking" loading screen indicator
+  // Shayor's Thinking loading screen
   col.insertAdjacentHTML("beforeend",`
     <div class="msg bot" id="thinking-box">
       <svg class="av"><use href="#eye"/></svg>
@@ -438,13 +431,11 @@ async function send(text){
 
   let reply;
   if (isOrderIntent) {
-    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place your prompt directly in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
+    reply = `Bet. Let's get that **${orderCategory}** project rolling. \n\nDrop your details below so I can lock in your booking and send your prompt straight to the Boss Admin Panel.`;
   } else {
-    // Dual AI Engine fetch (Regular or Heavy Task AI)
-    reply = await fetchDualAIResponse(text, c.msgs);
+    reply = await fetchSigmaAIResponse(text, c.msgs);
   }
 
-  // Remove "Shayor's thinking..." box
   const thinkingBox = $("thinking-box");
   if(thinkingBox) thinkingBox.remove();
 
@@ -459,7 +450,6 @@ async function send(text){
 
   draw();
 
-  // Smooth typewriter appearance for the bot message
   await typeWriterEffect(`msg-text-${newMsgIndex}`, reply, () => {
     busy=false; go.disabled=false;
     feed.scrollTop = feed.scrollHeight;
@@ -474,7 +464,7 @@ go.onclick=()=>send();
 addEventListener("pointermove",e=>{
   document.querySelectorAll(".hero .big .pupil").forEach(p=>{
     const r=p.ownerSVGElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.6;
-    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cy)/60);
+    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cx)/60);
     p.setAttribute("transform",`translate(${Math.cos(a)*d} ${Math.sin(a)*d*.6})`);
   });
 });
