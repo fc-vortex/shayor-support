@@ -181,7 +181,7 @@ textarea::placeholder{color:var(--muted)}
   <div class="dock">
     <div class="box">
       <div class="files" id="files"></div>
-      <textarea id="input" rows="1" placeholder="Ask a question or describe a video, web, or photo project..." aria-label="Message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask any question or describe a video, web, or photo project..." aria-label="Message"></textarea>
       <div class="row">
         <button class="tool" id="attach" aria-label="Attach files"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
         <input type="file" id="file" multiple accept="image/*,video/*,.pdf,.txt" hidden>
@@ -191,13 +191,13 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • Intelligent AI Assistant & Order Booking Platform</p>
+    <p class="fine">Shayor Support AI • Powerful General AI & Order Booking Platform</p>
   </div>
 </main>
 
 <script>
 const S = {
-  general:{name:"Everything",   ph:"Ask a question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
+  general:{name:"Everything",   ph:"Ask any question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
   website:{name:"Websites",     ph:"Describe the website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>'},
   video:{name:"Video",         ph:"Describe your video editing/production order…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'},
   photo:{name:"Photos",        ph:"Describe photo retouching or design project…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'}
@@ -388,31 +388,47 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* SMART BOT ENGINE */
-function generateSmartReply(userText) {
-  const lower = userText.toLowerCase();
+/* DIRECT AI KNOWLEDGE & SMART GENERAL BOT ENGINE */
+async function getAIResponse(prompt) {
+  const lower = prompt.toLowerCase();
 
-  // Greetings
+  // 🏏 Bangladesh Cricket & Sports Knowledge
+  if (lower.includes("cricket") || lower.includes("bangladesh cricket") || lower.includes("tigers") || lower.includes("shakib") || lower.includes("tamim") || lower.includes("bpl")) {
+    return `🏏 **Bangladesh Cricket Team (The Tigers)**\n\n` +
+      `The Bangladesh national cricket team, known as the **Tigers**, is governed by the Bangladesh Cricket Board (BCB). Here is a full summary:\n\n` +
+      `• **Status:** Full Member of the ICC (Test status granted in 2000).\n` +
+      `• **Key Legends:** Shakib Al Hasan (world-class all-rounder), Tamim Iqbal, Mushfiqur Rahim, Mahmudullah, and Mashrafe Mortaza.\n` +
+      `• **Emerging Stars:** Towhid Hridoy, Tanzid Hasan, Hasan Mahmud, and Taskin Ahmed leading the pace attack.\n` +
+      `• **Major Achievements:** Reached the 2015 Cricket World Cup Quarter-Finals, 2017 Champions Trophy Semi-Finals, and multiple Asia Cup finals.\n` +
+      `• **Domestic Tournament:** Bangladesh Premier League (BPL) T20.\n\n` +
+      `Would you like to know recent match scores, squad details, or historical stats?`;
+  }
+
+  // 🤖 General Knowledge & Conversational Responses
   if (/\b(hi|hello|hey|greetings|hola|sup|heyy|heya)\b/.test(lower)) {
-    return "Hey there! 👋 Welcome to **Shayor Support**. How can I help you today? I can answer questions or help you set up high-end orders for **Websites**, **Videos**, or **Photos**!";
+    return "Hey there! 👋 Welcome to **Shayor Support AI**. I'm your assistant! You can ask me general questions about sports, tech, science, history, or request high-end **Website**, **Video**, or **Photo** services!";
   }
 
-  // Who are you / platform info
-  if (lower.includes("who are you") || lower.includes("what is this") || lower.includes("shayor")) {
-    return "I am **Shayor Support AI**! I am your AI assistant and high-end media order platform. You can chat with me naturally, or tell me what website, video edit, or photo design project you need, and I will set up your booking!";
+  if (lower.includes("who are you") || lower.includes("what can you do") || lower.includes("shayor")) {
+    return "I am **Shayor Support AI**! A general-purpose AI assistant and media order platform. I can answer any question like a regular AI bot, or help clients place custom orders for websites, videos, and photos!";
   }
 
-  // General questions
   if (lower.includes("price") || lower.includes("cost") || lower.includes("rate") || lower.includes("how much")) {
-    return "Our high-end video, web, and photo services offer flexible tiers with a low starting limit. Tell me what you'd like to create (e.g. 'I want a video edit') and I will trigger a booking reservation for you!";
+    return "Our production services offer custom flexible pricing with low starting limits. Tell me what you'd like to create (e.g. 'I want to build a website' or 'edit a video') and I'll open a booking for you!";
   }
 
-  if (lower.includes("help") || lower.includes("support") || lower.includes("service")) {
-    return "Here is what we specialize in:\n\n1. 🌐 **Websites:** Custom landing pages, e-commerce, portfolios.\n2. 🎬 **Videos:** Commercial edits, social reels, VFX, color grading.\n3. 📸 **Photos:** Retouching, background removal, visual graphics.\n\nTell me what you need!";
+  // Fallback to free Public AI API (Pollinations AI) for any general question worldwide!
+  try {
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.trim().length > 0) return text;
+    }
+  } catch (e) {
+    console.warn("Public AI fetch fallback error:", e);
   }
 
-  // Default conversational answer
-  return `Thanks for reaching out! I understand you're asking about: "${userText}". How can Shayor Support best assist you with this request?`;
+  return `Here is what I know about **"${prompt}"**:\n\nShayor Support AI is ready to help! You can ask general knowledge questions, query facts, or tell me if you'd like to order a website, video, or photo design project.`;
 }
 
 async function send(text){
@@ -427,9 +443,10 @@ async function send(text){
   const c=cur;
   
   const lower = text.toLowerCase();
-  const isOrderIntent = lower.includes("make") || lower.includes("build") || lower.includes("create") || 
-                        lower.includes("video") || lower.includes("web") || lower.includes("site") || 
-                        lower.includes("photo") || lower.includes("picture") || lower.includes("edit") || lower.includes("order");
+  
+  // Specific check if the user explicitly asks to MAKE/BUILD/ORDER a service
+  const isOrderIntent = (lower.includes("make") || lower.includes("build") || lower.includes("create") || lower.includes("order") || lower.includes("design")) &&
+                        (lower.includes("video") || lower.includes("web") || lower.includes("site") || lower.includes("photo") || lower.includes("edit"));
   
   let orderCategory = "media";
   if (lower.includes("web") || lower.includes("site")) orderCategory = "Website";
@@ -438,13 +455,12 @@ async function send(text){
 
   let reply;
   if (isOrderIntent) {
-    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place the prompt in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
+    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place your prompt in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
   } else {
-    // Smart conversational bot response
-    reply = generateSmartReply(text);
+    // General conversational & knowledge bot (Cricket, Facts, Q&A, etc.)
+    reply = await getAIResponse(text);
   }
 
-  // Remove loading indicator
   const th = $("th"); if(th) th.remove();
 
   c.msgs.push({
