@@ -181,7 +181,7 @@ textarea::placeholder{color:var(--muted)}
   <div class="dock">
     <div class="box">
       <div class="files" id="files"></div>
-      <textarea id="input" rows="1" placeholder="Ask me anything or request a website, video, or photo project..." aria-label="Message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask a question or describe a video, web, or photo project..." aria-label="Message"></textarea>
       <div class="row">
         <button class="tool" id="attach" aria-label="Attach files"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
         <input type="file" id="file" multiple accept="image/*,video/*,.pdf,.txt" hidden>
@@ -191,35 +191,22 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • AI Assistant & High-End Order Booking Platform</p>
+    <p class="fine">Shayor Support AI • Intelligent AI Assistant & Order Booking Platform</p>
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* ===== CONFIG ===== */
-const CONFIG = {
-  CHAT_API_URL: "https://kiwzxgywkimobfandtsr.supabase.co/functions/v1/chat",
-  SUPABASE_ANON_KEY: "sb_publishable_LgyfXjZ4QoaRaXnJk37Urg_miW8hNoH"
-};
-
 const S = {
-  general:{name:"Everything",   ph:"Ask a question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
-    ex:["How can you help my business?","I want to build a custom website","Create a promo video for my product"]},
-  website:{name:"Websites",     ph:"Describe the website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>',
-    ex:["Build a luxury e-commerce store","Create a high-converting landing page","Redesign my current site"]},
-  video:{name:"Video",         ph:"Describe your video editing/production order…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
-    ex:["Full video edit for YouTube","Commercial promo with color grading","3D visual animation video"]},
-  photo:{name:"Photos",        ph:"Describe photo retouching or design project…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
-    ex:["Background removal and color correction","High fashion photo retouching","Social media graphics batch"]},
+  general:{name:"Everything",   ph:"Ask a question or request web/video/photo services...", icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
+  website:{name:"Websites",     ph:"Describe the website you want to build…", icon:'<path d="M3 5h18v14H3zM3 9h18"/>'},
+  video:{name:"Video",         ph:"Describe your video editing/production order…", icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'},
+  photo:{name:"Photos",        ph:"Describe photo retouching or design project…", icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'}
 };
 
 const $=id=>document.getElementById(id);
 const main=$("main"), col=$("col"), feed=$("feed"), input=$("input"), go=$("go");
 let mode="general", chats=[], cur=null, pending=[], busy=false;
 let localOrders = JSON.parse(localStorage.getItem("shayor_admin_orders") || "[]");
-
-const sid=crypto.randomUUID?crypto.randomUUID():String(Date.now());
 const ico=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 
 /* sidebar + chips */
@@ -292,7 +279,7 @@ function draw(){
   const empty=!cur||!cur.msgs.length;
   main.classList.toggle("empty",empty);
   if(empty){
-    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. How can Shayor Support help you?</h1><p>Chat with our AI assistant or order high-end Web, Video, and Photo productions.</p></div>`;
+    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. Welcome to Shayor Support AI.</h1><p>Ask anything or order high-end Web, Video, and Photo productions.</p></div>`;
   } else {
     col.innerHTML=cur.msgs.map((m, idx)=>m.role==="user"
       ?`<div class="msg user"><div class="t">${(m.files||[]).length?`<div class="thumbs">${m.files.map(f=>f.type.startsWith("image/")&&f.data?`<img src="${f.data}" alt="">`:`<span class="fchip">${ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>')}${esc(f.name)}</span>`).join("")}</div>`:""}${md(m.content)}</div></div>`
@@ -309,7 +296,7 @@ function renderBookingForm(msg, idx) {
   return `
     <div class="booking-card" id="book-${idx}">
       <h4>📅 Reserve / Book Order with Shayor</h4>
-      <p>To finalize this ${msg.orderType} order, please provide your contact info. This booking and your prompt will be sent directly to the Boss Admin panel.</p>
+      <p>To finalize your ${msg.orderType} order, please provide your contact details below. This booking and your prompt will be sent directly to the Boss Admin panel.</p>
       <div class="booking-form">
         <input type="text" id="b-name-${idx}" placeholder="Your Full Name *" required />
         <input type="email" id="b-email-${idx}" placeholder="Email Address *" required />
@@ -349,7 +336,7 @@ function submitBooking(idx) {
   setTimeout(() => {
     cur.msgs.push({
       role: "assistant",
-      content: `✅ **Booking Confirmed!**\nThank you ${name}. Your order request and prompt have been registered in the Boss Admin Panel. Here is your initial simple demo preview:`,
+      content: `✅ **Booking Confirmed!**\nThank you ${name}. Your order request and prompt have been sent to the Boss Admin Panel. Here is your initial simple demo preview:`,
       hasDemo: true,
       approved: false
     });
@@ -401,7 +388,33 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* Smart AI bot + Order detector */
+/* SMART BOT ENGINE */
+function generateSmartReply(userText) {
+  const lower = userText.toLowerCase();
+
+  // Greetings
+  if (/\b(hi|hello|hey|greetings|hola|sup|heyy|heya)\b/.test(lower)) {
+    return "Hey there! 👋 Welcome to **Shayor Support**. How can I help you today? I can answer questions or help you set up high-end orders for **Websites**, **Videos**, or **Photos**!";
+  }
+
+  // Who are you / platform info
+  if (lower.includes("who are you") || lower.includes("what is this") || lower.includes("shayor")) {
+    return "I am **Shayor Support AI**! I am your AI assistant and high-end media order platform. You can chat with me naturally, or tell me what website, video edit, or photo design project you need, and I will set up your booking!";
+  }
+
+  // General questions
+  if (lower.includes("price") || lower.includes("cost") || lower.includes("rate") || lower.includes("how much")) {
+    return "Our high-end video, web, and photo services offer flexible tiers with a low starting limit. Tell me what you'd like to create (e.g. 'I want a video edit') and I will trigger a booking reservation for you!";
+  }
+
+  if (lower.includes("help") || lower.includes("support") || lower.includes("service")) {
+    return "Here is what we specialize in:\n\n1. 🌐 **Websites:** Custom landing pages, e-commerce, portfolios.\n2. 🎬 **Videos:** Commercial edits, social reels, VFX, color grading.\n3. 📸 **Photos:** Retouching, background removal, visual graphics.\n\nTell me what you need!";
+  }
+
+  // Default conversational answer
+  return `Thanks for reaching out! I understand you're asking about: "${userText}". How can Shayor Support best assist you with this request?`;
+}
+
 async function send(text){
   text=(text||input.value).trim();
   if((!text&&!pending.length)||busy) return;
@@ -427,13 +440,12 @@ async function send(text){
   if (isOrderIntent) {
     reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place the prompt in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
   } else {
-    // General conversational query
-    try {
-      reply = await ask(sent, c);
-    } catch(e) {
-      reply = `Hello! I am **Shayor Support AI**. You can ask me general questions, or ask me to build a **website**, edit a **video**, or retouch **photos**!`;
-    }
+    // Smart conversational bot response
+    reply = generateSmartReply(text);
   }
+
+  // Remove loading indicator
+  const th = $("th"); if(th) th.remove();
 
   c.msgs.push({
     role: "assistant",
@@ -446,28 +458,6 @@ async function send(text){
   });
 
   busy=false; go.disabled=false; if(c===cur) draw();
-}
-
-async function ask(m,c){
-  const h={"Content-Type":"application/json"};
-  if(CONFIG.SUPABASE_ANON_KEY){
-    h.apikey=CONFIG.SUPABASE_ANON_KEY;
-    h.Authorization="Bearer "+CONFIG.SUPABASE_ANON_KEY;
-  }
-  const res=await fetch(CONFIG.CHAT_API_URL,{
-    method:"POST",
-    headers:h,
-    body:JSON.stringify({
-      message:m.content,
-      section:c.mode,
-      sessionId:sid+"-"+c.id,
-      history:c.msgs.slice(-13,-1).map(x=>({role:x.role,content:x.content}))
-    })
-  });
-  if(!res.ok) throw new Error("HTTP "+res.status);
-  const raw=await res.text(); let d; try{d=JSON.parse(raw)}catch{return raw}
-  if(Array.isArray(d)) d=d[0];
-  return d.output||d.reply||d.response||d.text||d.message||JSON.stringify(d);
 }
 
 function grow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,200)+"px"}
