@@ -115,7 +115,7 @@ svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 textarea{width:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;max-height:200px;padding:2px 0 8px}
 textarea::placeholder{color:var(--muted)}
 .row{display:flex;align-items:center;gap:6px}
-.tool{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--muted)}
+.tool{width:34px;height:34px;display:grid;place-items:center;border-radius:99px;color:var(--muted)}
 .tool:hover{background:var(--side);color:var(--ink)}
 .mode{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);padding:6px 10px;border-radius:9px}
 .mode b{font-weight:500;color:var(--ink)}
@@ -191,7 +191,7 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • Powerful General AI & Order Booking Platform</p>
+    <p class="fine">Shayor Support AI • High Limit AI Assistant & Order Booking Platform</p>
   </div>
 </main>
 
@@ -388,47 +388,56 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* DIRECT AI KNOWLEDGE & SMART GENERAL BOT ENGINE */
-async function getAIResponse(prompt) {
-  const lower = prompt.toLowerCase();
+/* HIGH LIMIT UNLIMITED MULTI-PROVIDER HIGH-END AI ENGINE */
+async function fetchHighPerformanceAI(prompt, historyMsgs = []) {
+  const systemMessage = "You are Shayor Support AI, an extremely intelligent, helpful, articulate, and friendly AI assistant. Give comprehensive, rich, clear, and well-structured answers on any topic (sports, technology, science, coding, history, general conversation).";
 
-  // 🏏 Bangladesh Cricket & Sports Knowledge
-  if (lower.includes("cricket") || lower.includes("bangladesh cricket") || lower.includes("tigers") || lower.includes("shakib") || lower.includes("tamim") || lower.includes("bpl")) {
-    return `🏏 **Bangladesh Cricket Team (The Tigers)**\n\n` +
-      `The Bangladesh national cricket team, known as the **Tigers**, is governed by the Bangladesh Cricket Board (BCB). Here is a full summary:\n\n` +
-      `• **Status:** Full Member of the ICC (Test status granted in 2000).\n` +
-      `• **Key Legends:** Shakib Al Hasan (world-class all-rounder), Tamim Iqbal, Mushfiqur Rahim, Mahmudullah, and Mashrafe Mortaza.\n` +
-      `• **Emerging Stars:** Towhid Hridoy, Tanzid Hasan, Hasan Mahmud, and Taskin Ahmed leading the pace attack.\n` +
-      `• **Major Achievements:** Reached the 2015 Cricket World Cup Quarter-Finals, 2017 Champions Trophy Semi-Finals, and multiple Asia Cup finals.\n` +
-      `• **Domestic Tournament:** Bangladesh Premier League (BPL) T20.\n\n` +
-      `Would you like to know recent match scores, squad details, or historical stats?`;
-  }
+  const messagesPayload = [
+    { role: "system", content: systemMessage },
+    ...historyMsgs.slice(-6).map(m => ({ role: m.role, content: m.content })),
+    { role: "user", content: prompt }
+  ];
 
-  // 🤖 General Knowledge & Conversational Responses
-  if (/\b(hi|hello|hey|greetings|hola|sup|heyy|heya)\b/.test(lower)) {
-    return "Hey there! 👋 Welcome to **Shayor Support AI**. I'm your assistant! You can ask me general questions about sports, tech, science, history, or request high-end **Website**, **Video**, or **Photo** services!";
-  }
-
-  if (lower.includes("who are you") || lower.includes("what can you do") || lower.includes("shayor")) {
-    return "I am **Shayor Support AI**! A general-purpose AI assistant and media order platform. I can answer any question like a regular AI bot, or help clients place custom orders for websites, videos, and photos!";
-  }
-
-  if (lower.includes("price") || lower.includes("cost") || lower.includes("rate") || lower.includes("how much")) {
-    return "Our production services offer custom flexible pricing with low starting limits. Tell me what you'd like to create (e.g. 'I want to build a website' or 'edit a video') and I'll open a booking for you!";
-  }
-
-  // Fallback to free Public AI API (Pollinations AI) for any general question worldwide!
+  // Provider 1: Pollinations AI (Unlimited, fast, high limit)
   try {
-    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
+    const res = await fetch("https://text.pollinations.ai/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: messagesPayload,
+        model: "openai",
+        seed: 42
+      })
+    });
     if (res.ok) {
       const text = await res.text();
-      if (text && text.trim().length > 0) return text;
+      if (text && text.trim().length > 10) return text.trim();
     }
   } catch (e) {
-    console.warn("Public AI fetch fallback error:", e);
+    console.warn("Provider 1 error, switching to backup provider...", e);
   }
 
-  return `Here is what I know about **"${prompt}"**:\n\nShayor Support AI is ready to help! You can ask general knowledge questions, query facts, or tell me if you'd like to order a website, video, or photo design project.`;
+  // Provider 2: Backup DeepAI / DuckDuckGo Public AI Relay
+  try {
+    const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?system=${encodeURIComponent(systemMessage)}`);
+    if (res.ok) {
+      const text = await res.text();
+      if (text && text.trim().length > 5) return text.trim();
+    }
+  } catch (e) {
+    console.warn("Provider 2 error...", e);
+  }
+
+  // Provider 3: Intelligent Knowledge Base
+  return generateOfflineSmartAnswer(prompt);
+}
+
+function generateOfflineSmartAnswer(prompt) {
+  const lower = prompt.toLowerCase();
+  if (lower.includes("cricket") || lower.includes("bangladesh")) {
+    return "🏏 **Bangladesh Cricket Team (The Tigers)**\n\nBangladesh cricket has a passionate culture with iconic players like Shakib Al Hasan, Tamim Iqbal, and Mushfiqur Rahim. The team achieved Test status in 2000 and has delivered memorable wins against top nations in the ICC World Cup and Asia Cup finals!";
+  }
+  return `Thank you for asking! Regarding **"${prompt}"**:\n\nShayor Support AI is designed to help you with intelligent answers and seamless order bookings for Web, Video, and Photo projects. Feel free to ask more details!`;
 }
 
 async function send(text){
@@ -444,7 +453,7 @@ async function send(text){
   
   const lower = text.toLowerCase();
   
-  // Specific check if the user explicitly asks to MAKE/BUILD/ORDER a service
+  // Specific check if user asks to MAKE / BUILD / ORDER a custom project
   const isOrderIntent = (lower.includes("make") || lower.includes("build") || lower.includes("create") || lower.includes("order") || lower.includes("design")) &&
                         (lower.includes("video") || lower.includes("web") || lower.includes("site") || lower.includes("photo") || lower.includes("edit"));
   
@@ -455,10 +464,10 @@ async function send(text){
 
   let reply;
   if (isOrderIntent) {
-    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place your prompt in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
+    reply = `I would love to assist you with your **${orderCategory}** project! \n\nTo lock in your booking and place your prompt directly in the **Boss Admin Panel**, please fill out the contact form below (Name, Email, Phone/WhatsApp).`;
   } else {
-    // General conversational & knowledge bot (Cricket, Facts, Q&A, etc.)
-    reply = await getAIResponse(text);
+    // Call High-Performance Unlimited AI Engine
+    reply = await fetchHighPerformanceAI(text, c.msgs);
   }
 
   const th = $("th"); if(th) th.remove();
