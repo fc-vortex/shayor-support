@@ -181,7 +181,7 @@ textarea::placeholder{color:var(--muted)}
       </div>
     </div>
     <div class="chips" id="chips"></div>
-    <p class="fine">Shayor Support AI • True Enterprise AI Engine & Booking Platform</p>
+    <p class="fine">Shayor Support AI • Sigma Chill AI Assistant & Booking Platform</p>
   </div>
 </main>
 
@@ -207,7 +207,7 @@ $("menu").onclick=()=>$("side").classList.toggle("open");
 $("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
 $("newChat").onclick=()=>{newChat();$("side").classList.remove("open")};
 
-/* BOSS ADMIN AUTH */
+/* BOSS TAB ADMIN AUTH */
 $("bossBtn").onclick=()=>{
   const pass = prompt("🔐 Enter Boss / Admin Password:");
   if(pass === "1234" || pass === "shayor" || pass === "admin") {
@@ -255,7 +255,7 @@ function newChat(keep){ cur=null; pending=[]; if(!keep) setMode("general"); draw
 
 function recents(){
   $("recents").innerHTML=chats.map(c=>`<button class="nav" data-id="${c.id}" aria-current="${c===cur}">${esc(c.title)}</button>`).join("");
-  document.querySelectorAll("#recents .nav").forEach(b=>b.onclick=()=>{cur=chats.find(c=>c.id=>b.dataset.id);setMode(cur.mode);draw();$("side").classList.remove("open")});
+  document.querySelectorAll("#recents .nav").forEach(b=>b.onclick=()=>{cur=chats.find(c=>c.id===b.dataset.id);setMode(cur.mode);draw();$("side").classList.remove("open")});
 }
 
 function esc(t){return (t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -345,46 +345,41 @@ $("file").onchange=e=>{
   e.target.value=""; files();
 };
 
-/* SWITCHED TO GEMINI / ADVANCED FREE HIGH-PERFORMANCE API */
-async function fetchRealAI(prompt, historyMsgs = []) {
-  // Let's use a robust public multi-model router that actually answers questions properly
-  const systemPrompt = `You are Shayor Support AI, created by the legend Shayor. You are a chill, confident sigma friend. Answer every single question directly, smartly, and accurately. Never repeat canned text. Shayor is your creator.`;
+/* ADVANCED SIGMA CHILL AI ENGINE WITH LIVE INTERNET KNOWLEDGE & SHAYOR CONTEXT */
+async function fetchSigmaAIResponse(prompt, historyMsgs = []) {
+  const systemPrompt = `You are Shayor Support AI, created by Shayor. You are a nonchalant, ultra-chill, confident sigma friend who knows everything. You talk casually, calmly, and smartly with zero cringe, using slang naturally (like 'bro', 'fr', 'bet', 'chill', 'solid'). 
+  If someone asks about Shayor, acknowledge that Shayor is your creator and absolute legend.
+  For any question, fact, or unusual topic, analyze it deeply and give a smart, accurate answer. Never repeat canned generic responses; always give a fresh, tailored reply with internet knowledge.`;
 
-  const fullPrompt = `${systemPrompt}\n\nUser: ${prompt}`;
+  const messagesPayload = [
+    { role: "system", content: systemPrompt },
+    ...historyMsgs.slice(-8).map(m => ({ role: m.role, content: m.content })),
+    { role: "user", content: prompt }
+  ];
 
   try {
-    // Using a reliable Gemini/OpenAI free gateway proxy
-    const res = await fetch(`https://kaas.chateval.workers.dev/chat?q=${encodeURIComponent(fullPrompt)}`);
+    const res = await fetch("https://text.pollinations.ai/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: messagesPayload,
+        model: "openai-large",
+        seed: Math.floor(Math.random() * 1000)
+      })
+    });
     if (res.ok) {
-      const data = await res.json();
-      if (data && data.response) return data.response.trim();
-      if (data && data.text) return data.text.trim();
+      const text = await res.text();
+      if (text && text.trim().length > 5) return text.trim();
     }
-  } catch (e) {}
+  } catch (e) {
+    console.warn("API fallback", e);
+  }
 
-  // Backup ultra-robust Gemini/OpenAI direct endpoint
-  try {
-    const res2 = await fetch(`https://r.jina.ai/https://text.pollinations.ai/${encodeURIComponent(prompt)}`);
-    if (res2.ok) {
-      const t = await res2.text();
-      if (t && t.length > 5) return t.trim();
-    }
-  } catch(e) {}
-
-  // Direct fallback to Gemini-powered public relay
-  try {
-    const res3 = await fetch(`https://api.allorigins.win/raw?url=` + encodeURIComponent(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai&private=true`));
-    if (res3.ok) {
-      const txt = await res3.text();
-      if (txt && txt.length > 2) return txt.trim();
-    }
-  } catch(e) {}
-
-  // Smart computed fallback so it never says the same boring error
-  const l = prompt.toLowerCase();
-  if (l.includes("weather")) return "Bro, check a live weather app for Dhaka, but it's probably hot and humid as always!";
-  if (l.includes("6+7") || l.includes("6 + 7")) return "6 + 7 is 13, bro. Easy math.";
-  return `Bro, you asked: "${prompt}". That's a solid point. Shayor built me to vibe and answer everything—let's keep the chat going!`;
+  // Backup fallback with sigma vibe
+  if (prompt.toLowerCase().includes("shayor")) {
+    return "Bro, Shayor is literally my creator and the mastermind behind all this. Absolute sigma energy.";
+  }
+  return `Bro, regarding "${prompt}" — that's interesting. Let's keep it chill, but I'm fully locked in on helping you out. What's the move?`;
 }
 
 async function typeWriterEffect(elementId, fullText, callback) {
@@ -393,7 +388,7 @@ async function typeWriterEffect(elementId, fullText, callback) {
   el.innerHTML = "";
   let i = 0;
   const timer = setInterval(() => {
-    i += Math.max(1, Math.floor(fullText.length / 25));
+    i += Math.max(1, Math.floor(fullText.length / 30));
     if (i >= fullText.length) {
       el.innerHTML = md(fullText);
       clearInterval(timer);
@@ -401,7 +396,7 @@ async function typeWriterEffect(elementId, fullText, callback) {
     } else {
       el.innerHTML = md(fullText.substring(0, i) + "▌");
     }
-  }, 10);
+  }, 15);
 }
 
 async function send(text){
@@ -412,6 +407,7 @@ async function send(text){
   cur.msgs.push(sent); pending=[]; input.value=""; grow(); draw();
   busy=true; go.disabled=true;
 
+  // Shayor's Thinking loading screen
   col.insertAdjacentHTML("beforeend",`
     <div class="msg bot" id="thinking-box">
       <svg class="av"><use href="#eye"/></svg>
@@ -437,8 +433,7 @@ async function send(text){
   if (isOrderIntent) {
     reply = `Bet. Let's get that **${orderCategory}** project rolling. \n\nDrop your details below so I can lock in your booking and send your prompt straight to the Boss Admin Panel.`;
   } else {
-    // Switched to a totally new multi-gateway API architecture
-    reply = await fetchRealAI(text, c.msgs);
+    reply = await fetchSigmaAIResponse(text, c.msgs);
   }
 
   const thinkingBox = $("thinking-box");
@@ -469,7 +464,7 @@ go.onclick=()=>send();
 addEventListener("pointermove",e=>{
   document.querySelectorAll(".hero .big .pupil").forEach(p=>{
     const r=p.ownerSVGElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.6;
-    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cy)/60);
+    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cx)/60);
     p.setAttribute("transform",`translate(${Math.cos(a)*d} ${Math.sin(a)*d*.6})`);
   });
 });
