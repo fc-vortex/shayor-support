@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shayor Support</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23262624'/%3E%3Cpath d='M32 10 56 52H8z' fill='none' stroke='%23d9a26b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='3.5' fill='%23d9a26b'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf9f5;--side:#f0eee6;--card:#fff;--ink:#29261f;--muted:#7a766b;--line:#e3dfd3;--accent:#b8693d;--soft:#f1e3d8;--user:#ede9dc;--code:#1f1e1b;--serif:'Newsreader',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#ece9df;--muted:#9b978b;--line:#3d3c38;--accent:#d9a26b;--soft:#3a332b;--user:#393937;--code:#161615}}
+:root[data-theme=dark]{--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#ece9df;--muted:#9b978b;--line:#3d3c38;--accent:#d9a26b;--soft:#3a332b;--user:#393937;--code:#161615}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.side{width:268px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;flex-shrink:0;transition:transform .2s}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 14px;font-family:var(--serif);font-size:23px}
+.brand svg{width:30px;height:30px;color:var(--accent)}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:9px;text-align:left;font-size:14.5px}
+.nav:hover{background:rgba(120,110,90,.12)}
+.nav[aria-current=true]{background:var(--soft)}
+.nav.new{color:var(--accent);font-weight:500;margin-bottom:6px}
+.nav.boss{color:var(--accent);font-weight:600;margin-top:auto;border:1px dashed var(--accent)}
+.h{color:var(--muted);font-size:12.5px;padding:14px 10px 5px}
+.recents{flex:1;overflow-y:auto;min-height:0}
+.recents .nav{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot{border-top:1px solid var(--line);padding-top:8px;margin-top:6px}
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative}
+.bar{display:none;align-items:center;gap:10px;padding:10px 14px}
+.bar button{width:36px;height:36px;display:grid;place-items:center;border-radius:8px}
+.feed{flex:1;overflow-y:auto;padding:24px 20px 10px}
+.col{max-width:740px;margin:0 auto}
+.main.empty{justify-content:center;padding-bottom:6vh}
+.main.empty .feed{flex:none;overflow:visible;padding-bottom:0}
+.hero{text-align:center;margin-bottom:26px}
+.hero .big{width:64px;height:64px;color:var(--accent);margin:0 auto 14px;display:block}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:-.6px;line-height:1.15}
+.hero p{color:var(--muted);margin-top:8px}
+.msg{margin-bottom:26px;display:flex;gap:14px}
+.msg.user{justify-content:flex-end}
+.msg.user .t{background:var(--user);padding:10px 16px;border-radius:18px;max-width:80%}
+.msg.bot .av{width:26px;height:26px;color:var(--accent);margin-top:2px;flex-shrink:0}
+.msg.bot .t{flex:1;min-width:0;font-size:16px}
+.t{overflow-wrap:anywhere}
+.t p+p{margin-top:12px}
+.t pre{background:var(--code);color:#e8e4d8;padding:14px 16px;border-radius:10px;overflow-x:auto;margin:12px 0;font-size:13px}
+.t code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
+.t :not(pre)>code{background:var(--user);padding:1px 6px;border-radius:5px}
+.thinking{display:flex;align-items:center;gap:8px;padding:2px 0;color:var(--muted);font-style:italic;animation:pulse 1.4s infinite alternate}
+.thinking svg{width:16px;height:16px;color:var(--accent);animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{from{opacity:.6}to{opacity:1}}
+.booking{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:14px}
+.booking h4{color:var(--accent);margin-bottom:6px}
+.booking p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.booking .f{display:flex;flex-direction:column;gap:10px}
+.booking input,.login input{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px}
+.booking input:focus,.login input:focus{border-color:var(--accent);outline:0}
+.btn{background:var(--accent);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600}
+.btn:disabled{opacity:.5}
+.bossp{display:none;position:absolute;inset:0;background:var(--bg);z-index:40;padding:30px;overflow-y:auto}
+.bossp.on{display:block}
+.bhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+.bhead h2{font-family:var(--serif);font-size:28px;color:var(--accent)}
+.login{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:13.5px;color:var(--muted)}
+.order b{color:var(--ink)}
+.order .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--soft);color:var(--accent);margin-bottom:8px}
+.order h3{font-size:16px;color:var(--ink);margin-bottom:6px}
+.order .pr{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px;color:var(--ink)}
+.dock{padding:6px 20px 16px}
+.box{max-width:740px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 12px 10px 18px}
+.box:focus-within{border-color:var(--accent)}
+.files{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{font-size:12.5px;background:var(--user);border-radius:8px;padding:2px 8px;margin-bottom:8px}
+textarea{width:100%;border:0;outline:0;resize:none;background:none;max-height:200px;padding:2px 0 8px}
+textarea::placeholder{color:var(--muted)}
+.row{display:flex;align-items:center;gap:6px}
+.tool,.go{width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+.tool{color:var(--muted)}
+.go{background:var(--accent);color:#fff}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.mode{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.sp{flex:1}
+.chips{max-width:740px;margin:16px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.main:not(.empty) .chips,.main.empty .fine{display:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px;color:var(--muted)}
+.chip:hover,.chip[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.fine{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
+@media(max-width:820px){.side{position:fixed;inset:0 auto 0 0;z-index:30;transform:translateX(-100%)}.side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}.bar{display:flex}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="eye" viewBox="0 0 64 64">
+<path d="M32 6 59 54H5z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M13 38c6-8 12-11 19-11s13 3 19 11c-6 8-12 11-19 11s-13-3-19-11z" fill="var(--bg)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="32" cy="38" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle class="pupil" cx="32" cy="38" r="3.4" fill="currentColor"/></symbol></defs></svg>
+
+<aside class="side" id="side">
+  <div class="brand"><svg><use href="#eye"/></svg>Shayor Support</div>
+  <button class="nav new" id="newChat"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Chat</button>
+  <div class="h">Services</div><div id="svc"></div>
+  <div class="h">Recents</div><div class="recents" id="recents"></div>
+  <button class="nav boss" id="bossBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Boss Tab (Admin)</button>
+  <div class="foot"><button class="nav" id="theme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Light / dark</button></div>
+</aside>
+
+<main class="main empty" id="main">
+  <div class="bar"><button id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span style="font-family:var(--serif);font-size:19px">Shayor Support</span></div>
+  <div class="feed" id="feed"><div class="col" id="col"></div></div>
+
+  <div class="bossp" id="bossPanel">
+    <div class="bhead"><h2>👑 Boss Admin Panel</h2><button class="btn" id="bossExit">Exit admin view</button></div>
+    <div class="login" id="login"><input id="bPass" type="password" placeholder="Boss password" autocomplete="current-password"><button class="btn" id="bGo">Sign in</button></div>
+    <div class="grid" id="bossGrid"></div>
+  </div>
+
+  <div class="dock">
+    <div class="box">
+      <div class="files" id="files"></div>
+      <textarea id="input" rows="1" placeholder="Ask anything…" aria-label="Message"></textarea>
+      <div class="row">
+        <button class="tool" id="attach" aria-label="Attach files"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+        <input type="file" id="file" multiple accept="image/*,video/*,.pdf,.txt" hidden>
+        <span class="mode" id="modeLbl"></span><span class="sp"></span>
+        <button class="go" id="go" aria-label="Send"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="fine">Shayor Support AI · Chat and order booking</p>
+  </div>
+</main>
+
+<script>
+/* ============ SETTINGS: fill these in ============ */
+const CFG = {
+  SUPABASE_URL: "https://kiwzxgywkimobfandtsr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_LgyfXjZ4QoaRaXnJk37Urg_miW8hNoH",   // public key, safe in the page
+  AI_PROXY: "https://shayor-ai.shayorchowdhury12.workers.dev",   // your Cloudflare Worker (no slash at the end)
+  GEMINI_KEY: "",          // optional direct key. Restrict it to your domain in Google Cloud.
+  BOSS_EMAIL: "shayorchowdhury.sami@gmail.com",   // hidden login email; create this user in Supabase Auth
+  GROQ_KEY: "",            // free key from console.groq.com (chat + code)
+  OPENROUTER_KEY: "",      // free key from openrouter.ai/keys (chat + code)
+  GEMINI_MODEL: "gemini-flash-lite-latest"  // Flash-Lite has a much bigger free daily quota
+};
+/* ================================================= */
+
+const S = {
+  general:{name:"Everything",ph:"Ask me anything…",icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
+  website:{name:"Websites",ph:"Describe the website you want built…",icon:'<path d="M3 5h18v14H3zM3 9h18"/>',label:"Website"},
+  video:{name:"Video",ph:"Describe your video order…",icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',label:"Video"},
+  photo:{name:"Photos",ph:"Describe your photo or design project…",icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',label:"Photo"},
+  create:{name:"Create",ph:"Ask for code or a picture…",icon:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>'}
+};
+const SYS = `You are Shayor.AI, made by Shayor. Talk like a smart, relaxed friend: natural, warm, a little funny, never robotic. Match the user's language and vibe (English, Bangla, or Banglish). Keep replies as short as the question deserves, and go deep only when asked. No lists unless they help. Be accurate; if you're unsure, say so.
+HARD RULES: never write code. Never create or describe images or videos as deliverables. If someone wants a website, video, or photo project, tell them to open the Websites, Video, or Photos tab to place an order.`;
+
+const $=id=>document.getElementById(id);
+const main=$("main"),col=$("col"),feed=$("feed"),input=$("input"),go=$("go");
+let mode="general",chats=[],cur=null,pending=[],busy=false,bossToken=null;
+const ico=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const esc=t=>(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function md(text){return (text||"").split(/```(?:\w+)?\n?([\s\S]*?)```/g).map((p,i)=>i%2?`<pre><code>${esc(p.replace(/\n$/,""))}</code></pre>`:esc(p).split(/\n{2,}/).filter(Boolean).map(x=>"<p>"+x.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")+"</p>").join("")).join("")}
+
+/* ---------- sidebar, chips, theme ---------- */
+$("svc").innerHTML=Object.entries(S).map(([k,s])=>`<button class="nav" data-k="${k}">${ico(s.icon)}${s.name}</button>`).join("");
+$("chips").innerHTML=Object.entries(S).filter(([k])=>k!=="general").map(([k,s])=>`<button class="chip" data-k="${k}" aria-pressed="false">${ico(s.icon)}${s.name}</button>`).join("");
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+  const isChip=b.classList.contains("chip");
+  setMode(isChip&&b.dataset.k===mode?"general":b.dataset.k);
+  if(!isChip) newChat(true);
+  $("side").classList.remove("open");
+});
+$("menu").onclick=()=>$("side").classList.toggle("open");
+$("newChat").onclick=()=>{newChat();$("side").classList.remove("open")};
+$("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+
+function setMode(k){
+  mode=k; if(cur) cur.mode=k;
+  $("modeLbl").innerHTML=k==="general"?"":`${ico(S[k].icon)}<b>${S[k].name}</b>`;
+  input.placeholder=S[k].ph;
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));
+  document.querySelectorAll(".nav[data-k]").forEach(c=>c.setAttribute("aria-current",c.dataset.k===k));
+}
+function newChat(keep){cur=null;pending=[];if(!keep)setMode("general");draw();input.focus()}
+function recents(){
+  $("recents").innerHTML=chats.map(c=>`<button class="nav" data-id="${c.id}" aria-current="${c===cur}">${esc(c.title)}</button>`).join("");
+  document.querySelectorAll("#recents .nav").forEach(b=>b.onclick=()=>{cur=chats.find(c=>c.id===b.dataset.id);setMode(cur.mode);draw();$("side").classList.remove("open")});
+}
+
+/* ---------- drawing ---------- */
+function greet(){const h=new Date().getHours();return h<5?"Working late?":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
+function draw(){
+  const empty=!cur||!cur.msgs.length;
+  main.classList.toggle("empty",empty);
+  if(empty){
+    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. I’m Shayor Support AI.</h1><p>Chat with me about anything, pick Create for code or pictures, or choose Websites, Video or Photos to place an order.</p></div>`;
+  } else {
+    col.innerHTML=cur.msgs.map((m,i)=>m.role==="user"
+      ?`<div class="msg user"><div class="t">${md(m.content)}</div></div>`
+      :`<div class="msg bot"><svg class="av"><use href="#eye"/></svg><div class="t"><div id="msg-text-${i}">${md(m.content)}</div>${m.img?`<img src="${m.img}" alt="Generated image" style="max-width:100%;border-radius:12px;margin-top:10px">`:""}${bookingForm(m,i)}</div></div>`).join("");
+  }
+  files(); recents(); feed.scrollTop=feed.scrollHeight;
+}
+function bookingForm(m,i){
+  if(!m.needsForm||m.booked) return "";
+  return `<div class="booking"><h4>📅 Book your ${esc(m.orderType)} order</h4><p>Leave your details and the Boss will get your request right away.</p>
+  <div class="f"><input id="b-name-${i}" placeholder="Full name *"><input id="b-email-${i}" type="email" placeholder="Email *"><input id="b-phone-${i}" type="tel" placeholder="Phone / WhatsApp *">
+  <button class="btn" id="b-btn-${i}" onclick="submitBooking(${i})">Send order</button></div></div>`;
+}
+function files(){
+  $("files").innerHTML=pending.map(f=>`<span class="fchip">${esc(f.name)}</span>`).join("");
+}
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=e=>{[...e.target.files].forEach(f=>pending.push({name:f.name}));e.target.value="";files()};
+
+/* ---------- Supabase ---------- */
+function sb(path,{token,headers,...o}={}){
+  return fetch(CFG.SUPABASE_URL+path,{...o,headers:{apikey:CFG.SUPABASE_ANON_KEY,...((token||CFG.SUPABASE_ANON_KEY.startsWith("eyJ"))?{Authorization:"Bearer "+(token||CFG.SUPABASE_ANON_KEY)}:{}),"Content-Type":"application/json",...headers}});
+}
+async function submitBooking(i){
+  const g=k=>$(`b-${k}-${i}`).value.trim();
+  const name=g("name"),email=g("email"),phone=g("phone");
+  if(!name||!email||!phone) return alert("Add your name, email and phone number to send the order.");
+  if(!CFG.SUPABASE_URL) return alert("Orders aren’t connected yet: add your Supabase URL and key in the settings at the top of the script.");
+  const btn=$(`b-btn-${i}`); btn.disabled=true; btn.textContent="Sending…";
+  const m=cur.msgs[i];
+  const row={name,email,phone,type:m.orderType,prompt:(cur.msgs[i-1]&&cur.msgs[i-1].content)||""};
+  try{
+    const r=await sb("/rest/v1/orders",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});
+    if(!r.ok) throw new Error("Supabase said "+r.status+": "+(await r.text()).slice(0,200));
+  }catch(e){
+    btn.disabled=false; btn.textContent="Send order";
+    return alert("The order didn’t go through.\n\nReason: "+e.message);
+  }
+  m.booked=true;
+  cur.msgs.push({role:"assistant",content:`🔥 **Booking locked in!**\nThanks ${name}, your order is with the Boss now. Expect a message soon.`});
+  draw();
+}
+
+/* ---------- Boss panel (Supabase Auth login) ---------- */
+$("bossBtn").onclick=()=>{$("bossPanel").classList.add("on");showBoss()};
+$("bossExit").onclick=()=>$("bossPanel").classList.remove("on");
+$("bPass").addEventListener("keydown",e=>{if(e.key==="Enter") $("bGo").click()});
+$("bGo").onclick=async()=>{
+  try{
+    const r=await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:CFG.BOSS_EMAIL,password:$("bPass").value})});
+    if(!r.ok) return alert("Login failed ("+r.status+"): "+(await r.text()).slice(0,200));
+    bossToken=(await r.json()).access_token; $("bPass").value=""; showBoss();
+  }catch(e){alert("Couldn’t reach Supabase.\n\nReason: "+e.message)}
+};
+async function showBoss(){
+  const grid=$("bossGrid");
+  $("login").style.display=bossToken?"none":"flex";
+  if(!bossToken){grid.innerHTML="";return}
+  grid.innerHTML="<p style='color:var(--muted)'>Loading orders…</p>";
+  try{
+    const r=await sb("/rest/v1/orders?select=*&order=created_at.desc",{token:bossToken});
+    if(!r.ok) throw new Error();
+    const rows=await r.json();
+    grid.innerHTML=rows.length?rows.map(o=>`<div class="order"><span class="tag">${esc(o.type)} order</span><h3>${esc(o.name)}</h3><div><b>Email:</b> ${esc(o.email)}</div><div><b>Phone:</b> ${esc(o.phone)}</div><div><b>Date:</b> ${new Date(o.created_at).toLocaleString()}</div><div class="pr">${esc(o.prompt)}</div></div>`).join(""):"<p style='color:var(--muted)'>No orders yet.</p>";
+  }catch(e){bossToken=null;showBoss();alert("Session expired. Sign in again.")}
+}
+
+/* ---------- AI: Groq / OpenRouter / proxy, then Gemini, then free fallback ---------- */
+const GROQ_URL="https://api.groq.com/openai/v1/chat/completions",OR_URL="https://openrouter.ai/api/v1/chat/completions";
+async function compat(url,key,model,messages,temperature){
+  if(!key) return null;
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+key},body:JSON.stringify({model,messages,temperature})});
+    if(!r.ok) return null;
+    const t=(await r.json()).choices?.[0]?.message?.content;
+    return t?t.trim():null;
+  }catch(e){return null}
+}
+async function askAI(msgs){
+  let hist=msgs.slice(-12);
+  while(hist.length&&hist[0].role!=="user") hist.shift();
+  const full=[{role:"system",content:SYS},...hist.map(m=>({role:m.role,content:m.content}))];
+  for(const [url,key,model] of [[GROQ_URL,CFG.GROQ_KEY,"llama-3.3-70b-versatile"],[OR_URL,CFG.OPENROUTER_KEY,"openrouter/free"]]){
+    const t=await compat(url,key,model,full,.9); if(t) return t;
+  }
+  if(CFG.AI_PROXY){
+    try{const r=await fetch(CFG.AI_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"system",content:SYS},...hist.map(m=>({role:m.role,content:m.content}))]})});
+      if(r.ok){const d=await r.json();if(d.reply) return d.reply.trim()}}catch(e){}
+  }
+  if(CFG.GEMINI_KEY){
+    const url=`https://generativelanguage.googleapis.com/v1beta/models/${CFG.GEMINI_MODEL}:generateContent?key=${CFG.GEMINI_KEY}`;
+    const body={systemInstruction:{parts:[{text:SYS}]},contents:hist.map(m=>({role:m.role==="user"?"user":"model",parts:[{text:m.content}]})),generationConfig:{temperature:.9}};
+    for(const tools of [[{google_search:{}}],null]){   // try with live web search first, then without
+      try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(tools?{...body,tools}:body)});
+        if(r.ok){const d=await r.json();const t=((d.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||"").join("");if(t.trim()) return t.trim()}}catch(e){}
+    }
+  }
+  try{
+    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:SYS},...hist.map(m=>({role:m.role,content:m.content}))]})});
+    if(r.ok){const d=await r.json();const t=d?.choices?.[0]?.message?.content;if(t) return t.trim()}
+  }catch(e){}
+  return "My brain’s lagging right now. Give me a few seconds and try again.";
+}
+function typeWriter(id,full,done){
+  const el=$(id); if(!el){done&&done();return}
+  let i=0; const step=Math.max(1,Math.floor(full.length/30));
+  const t=setInterval(()=>{
+    i+=step;
+    if(i>=full.length){clearInterval(t);el.innerHTML=md(full);done&&done()}
+    else el.innerHTML=md(full.slice(0,i)+"▌");
+    feed.scrollTop=feed.scrollHeight;
+  },14);
+}
+
+/* ---------- Create tab: code + pictures (limited per day) ---------- */
+const CREATE_LIMIT=10; // per browser per day
+function usage(){const d=new Date().toISOString().slice(0,10);let u;try{u=JSON.parse(localStorage.getItem("shayor_create"))}catch(e){}return u&&u.d===d?u:{d,n:0}}
+async function create(text,hist){
+  const u=usage();
+  if(u.n>=CREATE_LIMIT) return {content:`You’ve used today’s ${CREATE_LIMIT} creations. Come back tomorrow, or chat in Everything as much as you like.`};
+  let res;
+  const post=async(path,body)=>{try{const r=await fetch(CFG.AI_PROXY+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.ok?await r.json():null}catch(e){return null}};
+  if(/\b(image|picture|photo|logo|draw|illustration|poster|wallpaper)\b/i.test(text)){
+    const d=CFG.AI_PROXY&&await post("/image",{prompt:text});
+    if(d&&d.image) res={content:"Here you go.",img:"data:image/jpeg;base64,"+d.image};
+    else res={content:"Here you go. Free image generation can be slow, so give it a few seconds.",img:"https://image.pollinations.ai/prompt/"+encodeURIComponent(text)+"?model=flux&nologo=true&width=768&height=768"};
+  }else{
+    const msgs=[{role:"system",content:"You are an expert web developer. Reply with complete, working code in fenced code blocks plus a one-line explanation. Be concise."},...hist];
+    const px=CFG.AI_PROXY&&await post("/code",{messages:hist});
+    const t=(px&&px.reply)||await compat(OR_URL,CFG.OPENROUTER_KEY,"qwen/qwen3-coder:free",msgs,.2)||await compat(GROQ_URL,CFG.GROQ_KEY,"llama-3.3-70b-versatile",msgs,.2);
+    if(!t) return {content:"No coder is available right now. Add an OpenRouter or Groq key in the settings at the top of the script, or try again later."};
+    res={content:t};
+  }
+  u.n++; try{localStorage.setItem("shayor_create",JSON.stringify(u))}catch(e){}
+  return res;
+}
+
+/* ---------- sending ---------- */
+async function send(){
+  const text=input.value.trim();
+  if((!text&&!pending.length)||busy) return;
+  if(!cur){cur={id:String(Date.now()),title:(text||"Attachment").slice(0,38),mode,msgs:[]};chats.unshift(cur)}
+  const c=cur;
+  c.msgs.push({role:"user",content:text||"(attachment)"});
+  pending=[]; input.value=""; grow();
+
+  /* Websites / Video / Photos: instant panel, no AI call, no waiting */
+  if(mode==="create"){
+    draw(); busy=true; go.disabled=true;
+    col.insertAdjacentHTML("beforeend",'<div class="msg bot"><div class="thinking">Working on it…</div></div>');
+    feed.scrollTop=feed.scrollHeight;
+    const res=await create(text,c.msgs.slice(-8).map(m=>({role:m.role,content:m.content})));
+    c.msgs.push({role:"assistant",...res});
+    draw(); busy=false; go.disabled=false; return;
+  }
+  if(mode==="website"||mode==="video"||mode==="photo"){
+    const label=S[mode].label;
+    c.msgs.forEach(m=>{if(m.needsForm&&!m.booked) m.needsForm=false});
+    c.msgs.push({role:"assistant",content:`Bet. Let’s get that **${label}** project rolling.\n\nFill in the panel below and your order goes straight to the Boss.`,needsForm:true,orderType:label,booked:false});
+    draw(); return;
+  }
+
+  /* Everything: plain chat */
+  draw(); busy=true; go.disabled=true;
+  col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="thinking"><svg class="av"><use href="#eye"/></svg><div class="thinking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/></svg>Shayor’s thinking…</div></div>`);
+  feed.scrollTop=feed.scrollHeight;
+  const reply=await askAI(c.msgs);
+  $("thinking")?.remove();
+  const i=c.msgs.length;
+  c.msgs.push({role:"assistant",content:reply});
+  draw();
+  typeWriter(`msg-text-${i}`,reply,()=>{busy=false;go.disabled=false});
+}
+function grow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,200)+"px"}
+input.addEventListener("input",grow);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+go.onclick=send;
+
+addEventListener("pointermove",e=>{
+  document.querySelectorAll(".hero .big .pupil").forEach(p=>{
+    const r=p.ownerSVGElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.6;
+    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cy)/60);
+    p.setAttribute("transform",`translate(${Math.cos(a)*d} ${Math.sin(a)*d*.6})`);
+  });
+});
+setMode("general"); draw();
+</script>
+</body>
+</html>
