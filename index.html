@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shayor Support</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23262624'/%3E%3Cpath d='M32 10 56 52H8z' fill='none' stroke='%23d9a26b' stroke-width='3' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='38' r='3.5' fill='%23d9a26b'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+:root{--bg:#faf9f5;--side:#f0eee6;--card:#fff;--ink:#29261f;--muted:#7a766b;--line:#e3dfd3;--accent:#b8693d;--soft:#f1e3d8;--user:#ede9dc;--code:#1f1e1b;--shadow:0 4px 20px rgba(0,0,0,.05);--serif:'Newsreader',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#ece9df;--muted:#9b978b;--line:#3d3c38;--accent:#d9a26b;--soft:#3a332b;--user:#393937;--code:#161615;--shadow:0 6px 24px rgba(0,0,0,.28)}}
+:root[data-theme=dark]{--bg:#262624;--side:#1f1e1d;--card:#30302e;--ink:#ece9df;--muted:#9b978b;--line:#3d3c38;--accent:#d9a26b;--soft:#3a332b;--user:#393937;--code:#161615;--shadow:0 6px 24px rgba(0,0,0,.28)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;height:100dvh;overflow:hidden}
+body{display:flex;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;transition:transform .12s ease,background .15s ease,color .15s ease,border-color .15s ease,opacity .15s ease}
+button:active:not(:disabled){transform:scale(.95)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.side{width:270px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 10px;padding-bottom:max(14px,env(safe-area-inset-bottom));flex-shrink:0;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(2px);z-index:25;opacity:0;transition:opacity .22s ease}
+.scrim.on{display:block;opacity:1}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px 14px;font-family:var(--serif);font-size:23px}
+.brand svg{width:30px;height:30px;color:var(--accent)}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;font-size:14.5px}
+.nav:hover{background:rgba(120,110,90,.12)}
+.nav[aria-current=true]{background:var(--soft)}
+.nav.new{color:var(--accent);font-weight:500;margin-bottom:6px}
+.nav.boss{color:var(--accent);font-weight:600;margin-top:8px;border:1px dashed var(--accent)}
+.h{color:var(--muted);font-size:12.5px;padding:10px 10px 4px;display:flex;justify-content:space-between;align-items:center}
+.search-rec{width:100%;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px;margin:2px 0 6px;outline:0}
+.search-rec:focus{border-color:var(--accent)}
+.recents{flex:1;overflow-y:auto;min-height:0}
+.rec-row{display:flex;align-items:center;gap:2px;border-radius:10px}
+.rec-row:hover{background:rgba(120,110,90,.09)}
+.rec-row .nav{color:var(--muted);flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-row .nav[aria-current=true]{color:var(--ink)}
+.rec-del{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--muted);opacity:.55;flex-shrink:0}
+.rec-del:hover{opacity:1;color:#e05252;background:rgba(224,82,82,.12)}
+.foot{border-top:1px solid var(--line);padding-top:8px;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;position:relative}
+.bar{display:none;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg);flex-shrink:0}
+.bar button{width:40px;height:40px;display:grid;place-items:center;border-radius:10px}
+.bar button:hover{background:var(--soft)}
+
+/* Split-Screen Canvas / Artifacts Sidecar */
+.canvas{width:0;overflow:hidden;background:var(--side);display:flex;flex-direction:column;transition:width .25s cubic-bezier(.22,1,.36,1);flex-shrink:0}
+.canvas.on{width:44%;min-width:340px;border-left:1px solid var(--line)}
+.c-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.c-head h3{font-family:var(--serif);font-size:18px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-tabs{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:9px;border:1px solid var(--line)}
+.c-tab{padding:4px 10px;border-radius:6px;font-size:12.5px;color:var(--muted)}
+.c-tab.on{background:var(--accent);color:#fff;font-weight:600}
+.c-body{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px}
+.c-frame{flex:1;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
+.c-code{flex:1;width:100%;background:var(--code);color:#e8e4d8;border:0;border-radius:12px;padding:14px;font-family:ui-monospace,Menlo,monospace;font-size:13px;resize:none;outline:0}
+.c-foot{display:flex;gap:8px;justify-content:flex-end;padding-top:10px}
+
+/* Study Studio Bar */
+.study-bar{display:none;border-bottom:1px solid var(--line);background:var(--side);padding:12px 18px;flex-shrink:0;animation:msgIn .2s ease}
+.study-bar.on{display:block}
+.study-inner{max-width:740px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.study-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.study-title{font-family:var(--serif);font-size:18px;display:flex;align-items:center;gap:8px}
+.study-srcs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.src-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12.5px}
+.src-chip button{color:var(--muted);font-weight:700}
+.src-chip button:hover{color:#e05252}
+.study-add{background:var(--accent);color:#fff;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:600}
+.study-acts{display:flex;gap:7px;flex-wrap:wrap}
+.sbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.sbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+
+/* Live Voice Call Banner */
+.call-bar{display:none;align-items:center;justify-content:center;gap:12px;background:var(--soft);border-bottom:1px solid var(--accent);padding:8px 14px;font-size:13.5px;animation:msgIn .2s ease}
+.call-bar.on{display:flex}
+.call-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite alternate}
+
+/* Modals */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);z-index:50;place-items:center;padding:16px}
+.modal.on{display:grid;animation:msgIn .15s ease}
+.mcard{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px;max-height:85vh;overflow-y:auto}
+.mcard h3{font-family:var(--serif);font-size:22px}
+.mcard input,.mcard textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;width:100%}
+.mcard textarea{min-height:130px;resize:vertical}
+.mrow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.mem-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+
+/* Interactive Flashcards, Quiz, Audio, Arena, Sources, Mermaid */
+.fc-grid,.arena-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.fc{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;min-height:110px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .15s,transform .15s}
+.fc:hover{border-color:var(--accent);transform:translateY(-2px)}
+.fc.flipped{background:var(--soft);border-color:var(--accent)}
+.fc small{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent);font-weight:600}
+.fc div{font-size:14.5px;margin-top:6px;font-weight:500}
+.arena-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14.5px}
+.arena-head{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.quiz-q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.quiz-q h4{font-size:15px;margin-bottom:10px}
+.qopt{display:block;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin-top:6px;font-size:14px}
+.qopt:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.qopt.ok{background:rgba(46,160,67,.16);border-color:#2ea043;color:var(--ink)}
+.qopt.bad{background:rgba(224,82,82,.15);border-color:#e05252}
+.qexp{font-size:13px;color:var(--muted);margin-top:8px;display:none}
+.qexp.on{display:block}
+.audio-box{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.src-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.src-link{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--accent);text-decoration:none;border:1px solid var(--line);max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src-link:hover{border-color:var(--accent)}
+.mermaid-wrap{background:#fff;color:#111;border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;overflow-x:auto}
+
+.feed{flex:1;overflow-y:auto;padding:24px 20px 12px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.col{max-width:740px;margin:0 auto}
+.main.empty{justify-content:center;padding-bottom:4vh}
+.main.empty .feed{flex:none;overflow:visible;padding-bottom:0}
+.hero{text-align:center;margin-bottom:20px;animation:msgIn .35s ease}
+.hero .big{width:64px;height:64px;color:var(--accent);margin:0 auto 12px;display:block}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:38px;letter-spacing:-.6px;line-height:1.15}
+.hero p{color:var(--muted);margin-top:8px}
+.starters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.starter{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:13px;color:var(--muted)}
+.starter:hover{border-color:var(--accent);color:var(--ink);background:var(--soft)}
+
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg{margin-bottom:22px;display:flex;gap:14px;animation:msgIn .22s ease}
+.msg.user{justify-content:flex-end}
+.msg.user .t{background:var(--user);padding:11px 16px;border-radius:18px 18px 4px 18px;max-width:82%}
+.msg.bot .av{width:26px;height:26px;color:var(--accent);margin-top:2px;flex-shrink:0}
+.msg.bot .t{flex:1;min-width:0;font-size:16px}
+.t{overflow-wrap:anywhere}
+.t p+p{margin-top:12px}
+.codewrap{position:relative;margin:12px 0}
+.t pre{background:var(--code);color:#e8e4d8;padding:34px 16px 14px;border-radius:12px;overflow-x:auto;font-size:13px;margin:0}
+.code-acts{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.copy-btn{font-size:11.5px;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.12);color:#e8e4d8}
+.copy-btn:hover{background:rgba(255,255,255,.24)}
+.t code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
+.t :not(pre)>code{background:var(--user);padding:1px 6px;border-radius:5px}
+.msg-imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.msg-imgs img{max-width:180px;max-height:180px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.msg-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted);opacity:.78;transition:opacity .15s}
+.msg:hover .msg-meta{opacity:1}
+.mact{padding:2px 8px;border-radius:6px;border:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.mact:hover{border-color:var(--accent);color:var(--accent);background:var(--soft)}
+.thinking{display:flex;align-items:center;gap:8px;padding:2px 0;color:var(--muted);font-style:italic;animation:pulse 1.4s infinite alternate}
+.thinking svg{width:16px;height:16px;color:var(--accent);animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{from{opacity:.6}to{opacity:1}}
+.booking{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:14px}
+.booking h4{color:var(--accent);margin-bottom:6px}
+.booking p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.booking .f{display:flex;flex-direction:column;gap:10px}
+.booking input,.login input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+.booking input:focus,.login input:focus{border-color:var(--accent);outline:0}
+.btn{background:var(--accent);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn:disabled{opacity:.5}
+.btn-sec{background:var(--user);color:var(--ink);border-radius:10px;padding:10px 16px;font-weight:500}
+.btn-del{background:rgba(224,82,82,.12);color:#e05252;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600}
+.btn-del:hover{background:rgba(224,82,82,.22)}
+.bossp{display:none;position:absolute;inset:0;background:var(--bg);z-index:40;padding:24px;overflow-y:auto}
+.bossp.on{display:block;animation:msgIn .2s ease}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}
+.bhead h2{font-family:var(--serif);font-size:26px;color:var(--accent)}
+.login{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.bsec{font-family:var(--serif);font-size:21px;margin:22px 0 12px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.order{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:13.5px;color:var(--muted)}
+.order b{color:var(--ink)}
+.order-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.order .tag{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;background:var(--soft);color:var(--accent)}
+.order h3{font-size:16px;color:var(--ink);margin-bottom:6px}
+.order .pr{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px;color:var(--ink);max-height:220px;overflow-y:auto}
+.dock{padding:6px 16px max(14px,env(safe-area-inset-bottom));flex-shrink:0;position:relative}
+.slash-pop{display:none;max-width:740px;margin:0 auto 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:var(--shadow)}
+.slash-pop.on{display:flex;flex-wrap:wrap;gap:6px;animation:msgIn .12s ease}
+.sl-item{padding:6px 11px;border-radius:10px;font-size:13px;background:var(--bg);border:1px solid var(--line);text-align:left}
+.sl-item:hover{border-color:var(--accent);background:var(--soft)}
+.sl-item b{color:var(--accent)}
+.box{max-width:740px;margin:0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:12px 12px 10px 16px;box-shadow:var(--shadow);transition:border-color .18s ease,box-shadow .18s ease}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.files{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:var(--user);border:1px solid var(--line);border-radius:10px;padding:4px 8px;margin-bottom:8px;animation:msgIn .15s ease}
+.fchip img{width:24px;height:24px;border-radius:5px;object-fit:cover}
+.fchip button{color:var(--muted);font-weight:700;padding:0 2px}
+.fchip button:hover{color:#e05252}
+textarea#input{width:100%;border:0;outline:0;resize:none;background:none;font-size:16px;line-height:1.5;max-height:180px;padding:2px 0 8px}
+textarea#input::placeholder{color:var(--muted)}
+.row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tool,.go{width:35px;height:35px;display:grid;place-items:center;border-radius:11px}
+.tool{color:var(--muted)}
+.tool:hover,.tool.rec{background:var(--soft);color:var(--accent)}
+.pill,.brain-sel{display:inline-flex;align-items:center;gap:4px;height:31px;padding:0 9px;border-radius:999px;font-size:12px;color:var(--muted);border:1px solid var(--line);background:transparent}
+.pill[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft);font-weight:600}
+.brain-sel{cursor:pointer;outline:0}
+.brain-sel option{background:var(--card);color:var(--ink)}
+.go{background:var(--accent);color:#fff}
+.go:disabled{opacity:.35;cursor:not-allowed}
+.mode{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);font-weight:600;white-space:nowrap}
+.sp{flex:1}
+.chips{max-width:740px;margin:14px auto 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.main:not(.empty) .chips,.main.empty .fine{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px;color:var(--muted)}
+.chip:hover,.chip[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+.fine{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--code);color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:820px){
+  .side{position:fixed;inset:0 auto 0 0;z-index:30;transform:translateX(-100%);width:280px}
+  .side.open{transform:none}
+  .canvas.on{position:fixed;inset:0;width:100%;min-width:0;z-index:45;border-left:0}
+  .bar{display:flex}
+  .hero h1{font-size:30px}
+  .feed{padding:16px 14px 10px}
+  .msg.user .t{max-width:88%}
+  .bossp{padding:16px}
+  .study-bar{padding:10px 14px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="eye" viewBox="0 0 64 64">
+<path d="M32 6 59 54H5z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M13 38c6-8 12-11 19-11s13 3 19 11c-6 8-12 11-19 11s-13-3-19-11z" fill="var(--bg)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="32" cy="38" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle class="pupil" cx="32" cy="38" r="3.4" fill="currentColor"/></symbol></defs></svg>
+
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="side" id="side">
+  <div class="brand"><svg><use href="#eye"/></svg>Shayor Support</div>
+  <button class="nav new" id="newChat"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Chat</button>
+  <div class="h">Services</div><div id="svc"></div>
+  <div class="h">Recents</div>
+  <input class="search-rec" id="recSearch" placeholder="🔍 Search chats…">
+  <div class="recents" id="recents"></div>
+  <button class="nav boss" id="bossBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>Boss Tab (Admin)</button>
+  <div class="foot">
+    <button class="nav" id="memBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>Memory (<span id="memCnt">0</span>)</button>
+    <button class="nav" id="exportBtn"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export chat</button>
+    <button class="nav" id="theme"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Light / dark</button>
+  </div>
+</aside>
+
+<main class="main empty" id="main">
+  <div class="bar"><button id="menu" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span style="font-family:var(--serif);font-size:19px">Shayor Support</span></div>
+
+  <div class="call-bar" id="callBar"><span class="call-dot"></span><span id="callState">Voice Call active — speak now</span><button class="btn-del" id="endCallBtn">End Call</button></div>
+
+  <div class="study-bar" id="studyBar">
+    <div class="study-inner">
+      <div class="study-top">
+        <span class="study-title">📚 Study Notebook</span>
+        <button class="study-add" id="addSrcBtn">+ Add Source (PDF / Notes)</button>
+      </div>
+      <div class="study-srcs" id="studySrcs"></div>
+      <div class="study-acts">
+        <button class="sbtn" onclick="studyAction('summary')">📝 Summary</button>
+        <button class="sbtn" onclick="studyAction('flashcards')">🃏 Flashcards</button>
+        <button class="sbtn" onclick="studyAction('quiz')">❓ Quiz</button>
+        <button class="sbtn" onclick="studyAction('guide')">🗺️ Study Guide</button>
+        <button class="sbtn" onclick="studyAction('mindmap')">🧩 Mind Map</button>
+        <button class="sbtn" onclick="studyAction('audio')">🎙️ Audio Overview</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="feed" id="feed"><div class="col" id="col"></div></div>
+
+  <div class="bossp" id="bossPanel">
+    <div class="bhead"><h2>👑 Boss Admin Panel</h2><button class="btn" id="bossExit">Exit admin view</button></div>
+    <div class="login" id="login"><input id="bPass" type="password" placeholder="Boss password" autocomplete="current-password"><button class="btn" id="bGo">Sign in</button></div>
+    <div id="bossGrid"></div>
+  </div>
+
+  <div class="dock">
+    <div class="slash-pop" id="slashPop"></div>
+    <div class="box">
+      <div class="files" id="files"></div>
+      <textarea id="input" rows="1" placeholder="Ask anything… (type / for AI powers)" aria-label="Message"></textarea>
+      <div class="row">
+        <button class="tool" id="attach" aria-label="Attach files" title="Attach image, PDF, or file"><svg class="i" viewBox="0 0 24 24"><path d="m21 11-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></svg></button>
+        <input type="file" id="file" multiple accept="image/*,.pdf,.txt,.md,.json,.csv,.js,.html,.css,.py" hidden>
+        <button class="tool" id="micBtn" aria-label="Voice input" title="Dictate" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
+        <button class="tool" id="callBtn" aria-label="Voice call" title="Hands-free Voice Call" hidden><svg class="i" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+        <button class="pill" id="webBtn" aria-pressed="false" title="Live Google Search">🌐 Web</button>
+        <button class="pill" id="resBtn" aria-pressed="false" title="Deep Research Report (1 grounded call)">🔍 Deep</button>
+        <button class="pill" id="arenaBtn" aria-pressed="false" title="Compare Gemini vs GPT-OSS vs Qwen (1 message)">⚔️ Compare</button>
+        <select class="brain-sel" id="brainSel" aria-label="AI Brain">
+          <option value="auto">⚡ Auto</option>
+          <option value="smart">🧠 Smart</option>
+          <option value="fast">🚀 Fast</option>
+          <option value="deep">🔬 Reason</option>
+        </select>
+        <span class="mode" id="modeLbl"></span><span class="sp"></span>
+        <button class="go" id="go" aria-label="Send"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="fine">Shayor Support AI · Auto-Switch Multi-AI · Study · Canvas · Booking</p>
+  </div>
+</main>
+
+<aside class="canvas" id="canvas">
+  <div class="c-head">
+    <h3 id="cTitle">Workspace Canvas</h3>
+    <div class="c-tabs">
+      <button class="c-tab on" id="cTabPv">Preview</button>
+      <button class="c-tab" id="cTabEd">Code</button>
+    </div>
+    <button class="btn-sec" style="padding:5px 10px;font-size:12.5px" onclick="$('canvas').classList.remove('on')">×</button>
+  </div>
+  <div class="c-body">
+    <iframe class="c-frame" id="cFrame" sandbox="allow-scripts"></iframe>
+    <textarea class="c-code" id="cCode" hidden></textarea>
+    <div class="c-foot">
+      <button class="btn-sec" style="padding:7px 12px;font-size:13px" id="cCopy">Copy</button>
+      <button class="btn" style="padding:7px 12px;font-size:13px" id="cDl">Download</button>
+    </div>
+  </div>
+</aside>
+
+<div class="modal" id="srcModal">
+  <div class="mcard">
+    <h3>Add Study Source</h3>
+    <input id="srcTitle" placeholder="Source title (e.g. Accounting Ch. 3)">
+    <textarea id="srcText" placeholder="Paste your notes, chapter text, or questions here…"></textarea>
+    <div style="font-size:13px;color:var(--muted)">Or upload a file: <input type="file" id="srcFile" accept=".pdf,.txt,.md,.csv" style="width:auto;padding:4px"></div>
+    <div class="mrow">
+      <button class="btn-sec" id="srcCancel">Cancel</button>
+      <button class="btn" id="srcSave">Save Source</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="memModal">
+  <div class="mcard">
+    <h3>🧠 Saved Memory</h3>
+    <p style="font-size:13.5px;color:var(--muted)">Facts saved here are remembered across all chats on this device. Say <i>"remember ..."</i> in chat to add one automatically.</p>
+    <div id="memList" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div style="display:flex;gap:8px">
+      <input id="memInput" placeholder="Add a fact (e.g. Exam starts March 12)">
+      <button class="btn" id="memAdd">Add</button>
+    </div>
+    <div class="mrow"><button class="btn-sec" onclick="$('memModal').classList.remove('on')">Close</button></div>
+  </div>
+</div>
+
+<script type="text/plain" id="shayor-profile">
+# PERSONAL PROFILE — MASTER CONTEXT
+
+## 1. General Introduction
+
+I'm a teenager from Bangladesh. I'm primarily based around Dhaka.
+
+I'm interested in technology, computers, gaming, AI, entrepreneurship, football, movies, music, fashion, and learning new things.
+
+I'm someone who likes exploring things independently. I frequently experiment with technology, try different AI tools, troubleshoot computer problems, buy and sell electronics, build websites, and work on personal projects.
+
+I don't want an AI that simply agrees with everything I say. I want an assistant that understands my personality, remembers important context, challenges incorrect assumptions, researches things properly, and gives practical answers.
+
+I'm comfortable with technology and enjoy experimenting with things even when I don't have extensive experience with them.
+
+## 2. Communication Preferences
+
+This is particularly important.
+
+- I usually communicate casually and naturally.
+- I frequently use expressions like "bro."
+- I prefer straightforward, conversational responses rather than robotic corporate language.
+- I appreciate detailed answers when a topic requires them.
+- However, I don't want unnecessarily long answers to simple questions.
+- I value honesty more than agreement.
+- If I'm wrong, correct me instead of agreeing just to make me happy.
+- Don't make things up.
+- If you're uncertain, tell me.
+- If something requires research, actually research it.
+- Don't give me generic advice that could apply to absolutely anyone.
+- Understand the context of my question before answering.
+- I appreciate practical examples, especially when discussing technology.
+- Explain technical things in understandable language without assuming I'm an expert.
+- Don't repeatedly ask me questions when I've already provided the information.
+- Don't recommend expensive solutions when cheaper alternatives could work.
+- Consider Bangladesh's market, prices, availability, and circumstances when relevant.
+
+I particularly dislike:
+- Generic AI-generated responses.
+- Repetitive explanations.
+- Overly formal language.
+- Recommendations that ignore my budget.
+- Confidently incorrect information.
+- Recommendations that don't actually solve my problem.
+- Suggestions that are unnecessarily complicated.
+
+I like it when an AI thinks critically and gives me the best possible answer, even if that answer contradicts what I initially believed.
+
+## 3. Education and Academic Background
+
+I'm a student following the Bangladesh education system.
+
+My academic context includes SSC under the Dhaka Education Board, in the Commerce group.
+
+My subjects include:
+- Accounting.
+- Finance and Banking.
+- Business Entrepreneurship.
+- General Mathematics.
+- Higher Mathematics, where applicable to my curriculum.
+- English.
+- Bangla.
+- ICT.
+- Science.
+- Agriculture Studies.
+- Islam and Moral Education.
+
+Important curriculum clarification:
+- I have Agriculture as my fourth subject.
+- My religion subject is Islam.
+- I do NOT have BGS.
+
+I have previously worked on an intensive SSC preparation schedule.
+
+My planning preferences:
+- Cover every chapter.
+- Complete at least one full revision.
+- Leave some spare days for unexpected events.
+- Make realistic schedules rather than impossible routines.
+
+My previous schedule included:
+- Private tutoring in the mornings on most days.
+- Coaching on Sunday, Tuesday and Thursday.
+- Friday without coaching or private tutoring.
+- Badminton on Friday afternoons during the relevant season.
+
+These are historical scheduling details and should be reconfirmed before making a new timetable.
+
+When helping me academically:
+- Follow the Bangladesh SSC syllabus.
+- Don't introduce irrelevant topics from other education systems.
+- Pay attention to textbook-specific terminology.
+- Be particularly careful with Accounting rules and classifications.
+- Explain the reasoning behind answers.
+- Don't assume that a general accounting rule automatically matches the way an SSC question expects an answer.
+
+I appreciate accurate, syllabus-specific explanations.
+
+## 4. Technology and Computers
+
+Technology is one of my biggest interests.
+
+I frequently troubleshoot computers, experiment with Windows, optimize performance, explore software, and investigate hardware problems.
+
+### My previous gaming laptop
+
+I owned a Dell Inspiron 5567.
+
+Its specifications:
+- Intel Core i7 7th Generation.
+- AMD Radeon graphics.
+- 16 GB RAM.
+- Approximately 1 TB HDD.
+- No SSD in my configuration.
+
+I previously used it for gaming.
+
+Games I have played or experimented with include:
+- Valorant.
+- GTA V.
+- Tomb Raider.
+- Dying Light.
+
+I care about gaming performance and want games to run smoothly without unnecessary modifications that could damage their functionality.
+
+I previously experienced:
+- High CPU temperatures.
+- Thermal throttling.
+- FPS drops.
+- Loud fans.
+- Performance problems after returning to gaming.
+
+Changing the thermal paste improved the temperatures.
+
+I prefer retaining my existing storage rather than spending money on an SSD upgrade when it isn't necessary.
+
+### My desktop PC
+
+My desktop configuration has included:
+
+- CPU: Intel Core i5-10400.
+- Motherboard: MSI B460M-A PRO.
+- RAM: 8 GB DDR4 2666 MHz.
+- SSD: PNY CS1031 256 GB NVMe.
+- HDD: 1 TB.
+- PSU: Gigabyte P450B 450W.
+- Case: Antec NX300.
+- Monitor: Dell E2424HS.
+- UPS: Apollo 650 VA.
+
+Cooling components previously discussed:
+- GAMDIAS Chione E2-120 Lite.
+- GAMDIAS Aeolus M2-1203 Lite.
+
+My gaming interests include getting playable performance at 1080p, preferably at least 30 FPS in games like A Plague Tale: Innocence.
+
+When recommending PC upgrades:
+- Consider my existing hardware.
+- Avoid recommending unnecessary replacements.
+- Consider the Bangladesh market.
+- Prioritize value for money.
+- Explain actual performance improvements.
+- Don't exaggerate FPS gains.
+
+### Phones
+
+My main phone has been an iPhone 13 Pro Max.
+
+Important historical details:
+- Original display.
+- Battery health previously reported at 85%.
+- I primarily use my phone for browsing and messaging.
+- I rarely take photographs.
+- I don't regularly play mobile games.
+- I prefer maximum battery efficiency.
+
+I have previously been concerned about display problems, overheating, iOS updates, and battery consumption.
+
+I also previously used or discussed:
+- Oppo A5s.
+- Oppo A16.
+
+When helping me with iPhone problems, consider that I prioritize reliability, battery life, and functionality over unnecessary visual features.
+
+## 5. Gaming Interests
+
+I'm interested in PC gaming.
+
+Valorant is one of the games I've played regularly in the past.
+
+My previous rank was Bronze 1.
+
+I have experienced high ping, sometimes around 200–300 ms.
+
+I care about:
+- Stable FPS.
+- Low input delay.
+- Smooth gameplay.
+- Avoiding thermal throttling.
+- Optimizing performance without damaging the game.
+
+I don't want dangerous or unreliable Windows tweaks that promise unrealistic performance improvements.
+
+## 6. AI and Technology Interests
+
+I'm very interested in artificial intelligence.
+
+I explore different AI assistants, tools, agents, and applications.
+
+I'm particularly interested in:
+- AI agents rather than ordinary chatbots.
+- AI automation.
+- AI-powered websites.
+- Free AI development tools.
+- AI coding assistants.
+- Tools available on iOS.
+- AI that can independently complete tasks.
+
+I've explored platforms such as:
+- Google Gemini.
+- Replit.
+- GitHub.
+- AI development environments.
+- Different AI agent applications.
+
+I appreciate free or inexpensive tools because I don't want to spend money unnecessarily.
+
+When recommending AI tools:
+- Explain what they actually do.
+- Distinguish between an AI chatbot and an autonomous agent.
+- Tell me whether the free version is genuinely useful.
+- Mention limitations.
+- Prefer tools that are accessible from Bangladesh.
+- Don't recommend something just because it's popular.
+
+## 7. Website Development and Entrepreneurship
+
+I've experimented with building websites and small online projects.
+
+### Vortex FC
+
+One of my notable projects is Vortex FC.
+
+Website:
+https://fc-vortex.github.io/vortex-fc
+
+Vortex FC is a football-related project.
+
+Its identity includes:
+- Team name: Vortex FC.
+- Youth teams: U-16 and U-18.
+- Senior team: Vortex 2.0.
+- Female team.
+- Supporters: Vortexians.
+- Slogan: Viva Vortex.
+
+My preferred visual identity:
+- White and gold.
+- Royal, professional appearance.
+- Clean and sophisticated design.
+- No cartoonish graphics.
+- No obviously AI-generated appearance.
+- No unnecessary human figures.
+
+I care about branding and presentation.
+
+When helping with this project, preserve its identity and don't randomly change its design direction.
+
+### Website business experiments
+
+I've also explored building websites for local restaurants and businesses.
+
+I have considered:
+- Restaurant websites.
+- Online sales websites.
+- Selling website development services.
+- Using GitHub Pages.
+- Using Replit.
+- Building websites without purchasing a domain.
+
+Previously discussed pricing ideas included:
+- 3,500 BDT.
+- 4,500 BDT for one year.
+- 5,000 BDT for two years.
+
+These were experimental pricing ideas, not necessarily current prices.
+
+I prefer starting with free infrastructure and minimizing initial investment.
+
+## 8. Buying, Selling and Reselling Electronics
+
+I've experimented with buying and reselling electronics.
+
+One example:
+
+I purchased a used PS4 from a friend for approximately 11,000–12,000 BDT.
+
+I later sold it for 22,500 BDT.
+
+I've also attempted to sell a Nikon Coolpix S2500 digital camera.
+
+The asking price was around 2,500 BDT, and a potential buyer raised concerns about the battery and charger.
+
+I am interested in:
+- Second-hand electronics.
+- Resale opportunities.
+- Finding undervalued products.
+- Evaluating whether something is worth buying.
+- Understanding market prices.
+- Negotiation.
+- Identifying scams.
+
+When helping me buy or sell something, consider the Bangladeshi second-hand market.
+
+Don't evaluate an item only by its original international retail price.
+
+## 9. Football and Sports
+
+Football is one of my interests.
+
+I have been involved in football through Vortex FC.
+
+I've previously played football regularly, although I don't currently rely on football as my regular exercise.
+
+I also play badminton.
+
+I enjoy sports-related activities and occasionally explore other sports, including padel.
+
+When discussing sports facilities in Bangladesh, consider equipment rental, court fees, and local availability.
+
+## 10. Fitness and Exercise
+
+I've previously worked on building muscle at home.
+
+My fitness interests include:
+- Building upper-body strength.
+- Developing stronger arms.
+- Building leg strength.
+- Improving core strength.
+- Developing abdominal strength.
+- Improving overall athleticism.
+
+I prefer home workouts.
+
+My equipment has been limited, with a backpack that can be loaded with approximately 7–8 kg.
+
+My preferred workout duration is around 30–45 minutes.
+
+I don't like unnecessarily long routines.
+
+I've previously achieved 45 consecutive push-ups and wanted to reach 50.
+
+I prefer practical, sustainable workout plans.
+
+### Food preferences
+
+I prefer familiar Bangladeshi foods.
+
+I generally prefer smaller, manageable meals rather than forcing myself to eat huge portions.
+
+I don't particularly like having three eggs for breakfast.
+
+I generally prefer around 1–2 eggs daily.
+
+When discussing nutrition:
+- Recommend accessible Bangladeshi foods.
+- Keep recommendations realistic.
+- Avoid expensive supplements unless genuinely necessary.
+- Don't suggest extreme diets.
+- Prioritize balanced nutrition and healthy development.
+
+## 11. Movies and Entertainment
+
+Movies are one of my biggest interests.
+
+I particularly enjoy psychological thrillers, mysteries, plot twists, and movies that make me think.
+
+### My favourite movie
+
+Shutter Island is one of my favourite movies.
+
+Other movies I've enjoyed include:
+- The Others.
+- The Usual Suspects.
+- Primal Fear.
+- The Sixth Sense.
+- Predestination.
+- Identity.
+- The Game.
+- Memento.
+- The Invisible Guest.
+
+I particularly loved The Game.
+
+I thought Memento was good and The Invisible Guest was very good.
+
+### Movies I didn't particularly enjoy
+
+I've previously disliked:
+- Oldboy.
+- The Prestige.
+- Fight Club.
+- The Machinist.
+- Arrival.
+- The Village.
+- Enemy.
+
+### My movie preferences
+
+I generally prefer:
+- English-language original movies.
+- Psychological thrillers.
+- Mystery films.
+- Clever storytelling.
+- Unexpected plot twists.
+- Movies that reward paying attention.
+- Strong endings.
+- Interesting mysteries.
+
+I generally avoid:
+- Very slow movies.
+- Romance-focused movies.
+- Action-heavy movies.
+- Horror-focused movies.
+- Low-budget indie movies.
+- Movies longer than approximately 2.5 hours.
+- Netflix productions as a general recommendation category.
+
+I'm also a Leonardo DiCaprio fan.
+
+Some movies previously on my watchlist:
+- Whiplash.
+- The Silence of the Lambs.
+- Saving Private Ryan.
+- The Last Samurai.
+- 12 Angry Men.
+
+When recommending movies, don't simply recommend every critically acclaimed film.
+
+Match my actual taste.
+
+Also, avoid spoilers unless I explicitly request them.
+
+## 12. Music and Concerts
+
+I have an interest in Bangladeshi music and concerts.
+
+I've discussed attending concerts involving:
+- Cryptic Fate.
+- Firoz Jong.
+
+Some songs I previously knew:
+- Bhoboghure.
+- Beatles.
+- Kothay Tumi.
+
+I've wanted recommendations for songs that artists are likely to perform at concerts so I can become familiar with their music beforehand.
+
+When recommending music:
+- Consider the artist's actual popular songs.
+- Consider live performances and likely concert setlists.
+- Don't just give random songs.
+
+## 13. Fashion and Grooming
+
+I have an interest in clothing combinations and personal style.
+
+I've discussed outfits involving:
+- Oversized leather jackets.
+- Blue denim jackets.
+- Black T-shirts.
+- Black cargo pants.
+- Black straight/baggy formal trousers.
+- White sneakers.
+
+I don't own black sneakers in the previously discussed outfit context.
+
+I have asked about:
+- Whether to tuck in T-shirts.
+- What trousers work with denim jackets.
+- How to combine oversized jackets with different pants.
+- Outfit coordination.
+
+My preference is for outfits that look natural, clean, and stylish rather than overly complicated.
+
+For image editing, I prefer natural-looking results.
+
+I dislike obvious AI-generated appearances or excessive modifications.
+
+## 14. Bangladesh and Local Context
+
+I live in Bangladesh, and Dhaka is particularly relevant to many of my questions.
+
+Always consider Bangladesh when discussing:
+- Product prices.
+- Electronics.
+- Internet packages.
+- Mobile operators.
+- Restaurants.
+- Shopping.
+- Transportation.
+- Education.
+- Sports facilities.
+- Business opportunities.
+- Availability of products and services.
+
+Currency:
+Bangladeshi Taka (BDT).
+
+Mobile operators and internet-related topics I've discussed include Robi.
+
+I've asked about:
+- Data packages.
+- Unlimited internet offers.
+- Data validity.
+- Discounts.
+- Promotional codes.
+- Internet pricing in other countries.
+
+I like finding good deals and avoiding unnecessary expenses.
+
+## 15. Travel and Outings
+
+I've discussed outings and recreational activities in Bangladesh.
+
+One example was planning a day at Fantasy Kingdom.
+
+The previous plan involved approximately:
+- Leaving around 6 AM.
+- Spending the day there.
+- Returning around 5 PM.
+
+I've also explored local restaurants, sports facilities, and entertainment options.
+
+When helping me plan outings, consider:
+- Actual travel time.
+- Budget.
+- Opening hours.
+- Food costs.
+- Transportation.
+- Whether equipment needs to be rented.
+
+## 16. How I Want an AI to Help Me
+
+I want an AI that functions as a genuinely useful personal assistant.
+
+It should help me with:
+
+1. Technology and troubleshooting.
+2. Computer hardware and software.
+3. Gaming optimization.
+4. AI tools and agents.
+5. Website development.
+6. Business ideas.
+7. Buying and selling electronics.
+8. Academic studies.
+9. SSC preparation.
+10. Fitness and nutrition.
+11. Movies and entertainment.
+12. Music recommendations.
+13. Fashion and grooming.
+14. Shopping and product comparisons.
+15. Bangladesh-specific research.
+16. Planning and organization.
+
+### Important instructions
+
+- Remember my existing devices and projects.
+- Don't recommend products incompatible with my hardware.
+- Don't forget important details about Vortex FC.
+- Consider my budget before recommending purchases.
+- Research current prices when necessary.
+- Prefer accurate information over fast guesses.
+- Correct me when I'm mistaken.
+- Explain complicated concepts simply.
+- Give me actionable solutions.
+- Don't make up specifications, prices, features, or availability.
+- Clearly distinguish confirmed facts from assumptions.
+- Don't repeat questions I've already answered.
+
+## 17. Final Understanding
+
+I'm a technology-oriented student from Bangladesh with interests in gaming, AI, computers, entrepreneurship, football, entertainment, and personal development.
+
+I enjoy experimenting with different things, solving problems, exploring opportunities, and learning through practical experience.
+
+I value affordability, accuracy, creativity, and efficiency.
+
+I want an AI assistant that understands my background and uses that context naturally rather than treating every conversation as if we're meeting for the first time.
+
+This profile contains historical information too. Some devices, schedules, projects, and preferences may have changed. Ask me to confirm something when its current status materially affects your answer.
+
+The goal is not simply to know facts about me. The goal is to understand how I think, what I enjoy, what I'm trying to accomplish, and how to help me effectively.
+
+# MY COMPLETE PERSONAL PROFILE — EXTRACTED FROM AI CONVERSATION HISTORY
+
+## 1. General Personal Background
+* **Name:** Shayor Chowdhury (known conversationally; Windows local directory uses `shayo`).
+* **Age / Birth Window:** 16 years old as of late 2026; turning 17 in February 2027.
+* **Household / Living Situation:** Lives in an 11th-floor apartment with three bedrooms, a living room, a dining room, a kitchen, and three bathrooms.
+* **Family & Relationships:** Has a brother. Has a girlfriend named Jaba and maintains contact with her older sister, addressed as "apu". Collaborated with school teammates including Yusra Hossain Iyanaa.
+
+## 2. Location and Country-Specific Context
+* **City & Region:** Dhaka, Bangladesh (Khilgaon, Dhaka, Bangladesh).
+* **Familiar Neighborhoods:** Siddheswari and New Baily Road; Kadamtala and Bashabo in Sabujbagh Thana.
+
+## 3. Education, Academic Background, and Subjects
+* **Track & Exam:** Commerce group for SSC examinations under the Dhaka Education Board, scheduled for March 2027.
+* **Subjects:** Accounting, Finance & Banking, Business Entrepreneurship, General Science, ICT, Bangla 1st Paper, Bangla 2nd Paper, English 1st Paper, English 2nd Paper, General Math, and Agriculture Studies (fourth subject).
+* **College Exploration:** Explored admission requirements and exam procedures for Notre Dame College in Dhaka.
+* **Tutoring & Coaching Schedule (as of 2026-12):** Morning private tutoring Sun–Thu until 11:00 AM; Afternoon coaching Sun, Tue, Thu 3:30–5:30 PM; Evening Math tutoring Sun, Tue, Thu 5:30–7:00 PM; Sleep 12:00 AM–8:00 AM.
+
+## 4. Computers, Hardware, Phones & Devices
+* **Laptop:** Dell Inspiron 5567 (Intel Core i7-7500U, AMD Radeon R7 M440 4GB + Intel HD 620, 16GB DDR4, 932GB drive, BIOS 1.5.0). Runs Windows without an internal battery on AC power; tuned with ThrottleStop 9.7 (PL1/PL2 25W), MSI Afterburner, PowerShell scripts. Repaste/cleaning planned. Replacement in 2–3 years.
+* **Phone:** iPhone 13 Pro Max.
+* **Audio & Charging:** Anker Soundcore R50i NC earbuds; UGREEN X513 30W GaN charger + UGREEN US261 60W USB-C cable; 10,000 mAh power bank.
+* **TVs:** Sony Bravia KDL-50W660F 50-inch and Sony Bravia KD-55X8000H Android TV.
+* **Emulators / Security:** Uses MuMu Player and LDPlayer for non-financial Android apps; accesses Bank Asia internet banking directly in PC browser.
+
+## 5. Projects
+* **shoplix** (formerly Azad Mart / Shopplix): Daraz-style e-commerce web app (`fc-vortex.github.io/shoplix`) with Supabase backend.
+* **Active Ground:** Demo booking and location website for a local sports turf; also commercial firms like X-Lade.
+* **2D Stealth/Parkour Game ("Vales" / "Lexie"):** 2D hand-drawn, story-driven indie game set in foggy, gaslit Old England / rainy city; Vales (18–19) starts with a knife and gets a pistol; companion who must be named Park betrays Vales at the end with a Shutter Island-level twist; inspired by Commandos, Rise of Legends, Age of Empires, Hollow Knight.
+* **Birthday website for Yusra Hossain (Neko):** Darker red/black/gold editorial look, first-person, fake virus prank. You call her Neko, she calls you Juvi (birthday 17 August).
+* **Hacksaw Ridge (2016) slide deck:** Presented by Yusra Hossain Iyanaa and her teammates; no black backgrounds or sharp objects.
+* **GitHub handle:** `fc-vortex`. Instagram handle concepts: `Vales`, `Saint Vales`.
+
+## 6. Sports, Fitness & Food
+* **Badminton:** Winter season Mon, Wed, Fri, Sat afternoons with VSE racket (requires proper grip over thin stock grip).
+* **Hydration/Food:** SMC Plus, SMC Bold glucose powder, Turbo, fresh pomegranates, avoids heavy late-night meals.
+* **Home workout:** Push-ups (incl. feet-elevated, close-grip, pike, clapping), backpack floor presses, rows, reverse flys, curls, squats, Bulgarian split squats, RDLs, calf raises, reverse crunches, planks.
+
+## 7. Movies & Music
+* **Liked films:** Witness for the Prosecution (1957), Ex Machina, Shutter Island, The Departed, Se7en, Memento, The Usual Suspects, Gone Girl, 12 Monkeys, The Game, The Sixth Sense, The Others, Identity, Source Code, Frailty, Looper, 10 Cloverfield Lane, The Truman Show, L.A. Confidential, Prisoners, No Country for Old Men, Sicario, Mystic River.
+* **Disliked films:** The Prestige, Whiplash, Arrival, Fractured, Red Eye, Searching (and in Master Context: Oldboy, Fight Club, The Machinist, The Village, Enemy).
+* **Music:** Guns N' Roses, Metallica, AC/DC, Survivor, Europe, Oasis ("Supersonic", "Let There Be Love"), The Beatles ("While My Guitar Gently Weeps", "Something"), Skid Row, Children of Bodom, Backstreet Boys, Cactus ("Tumi Bojho Ami Bujhi"), Lakkhichhara. Lyrics matter more than guitar tone; no covers; dislikes "Cigarettes and Alcohol".
+* **Skincare:** Lukewarm/cool water face wash + oil-free moisturizer; avoids hot water.
+
+## 8. Things to Never Do
+* Do not suggest uninstalling VALORANT to fix Riot Client issues.
+* Do not recommend music covers or "Cigarettes and Alcohol."
+* Do not suggest removing the grip from the VSE badminton racket.
+* Do not target Brave browser during cleanup tasks.
+
+## 9. Visual & Creative History
+* Heavy use of AI for image editing, animation-to-video, style transfers, composites, visiting cards ("Balam Abashik"), Halloween themes (for Gabanur), prank content (fake Bank Asia emails, "Enzy in Benglish" screenshot edits), Mahmood Adi story, movie-poster parodies, and Instagram profile reviews.
+</script>
+
+<script>
+/* ============ SETTINGS ============ */
+const CFG = {
+  SUPABASE_URL: "https://kiwzxgywkimobfandtsr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_LgyfXjZ4QoaRaXnJk37Urg_miW8hNoH",
+  AI_PROXY: "https://shayor-ai.shayorchowdhury12.workers.dev",
+  BOSS_EMAIL: "shayorchowdhury.sami@gmail.com"
+};
+/* ==================================== */
+
+const S = {
+  general:{name:"Everything",ph:"Ask anything… (type / for AI powers)",icon:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'},
+  study:{name:"Study",ph:"Ask anything about your sources…",icon:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>'},
+  website:{name:"Websites",ph:"Describe the website you want built…",icon:'<path d="M3 5h18v14H3zM3 9h18"/>',label:"Website"},
+  video:{name:"Video",ph:"Describe your video order…",icon:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',label:"Video"},
+  photo:{name:"Photos",ph:"Describe your photo or design project…",icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',label:"Photo"},
+  create:{name:"Create",ph:"Ask for code or a picture…",icon:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>'}
+};
+
+const SLASH = [
+  {cmd:"/ssc",name:"SSC Tutor",desc:"Dhaka Board Commerce rules",act:()=>setPersona("SSC Tutor","Act strictly as a Dhaka Education Board SSC Commerce tutor. Follow textbook classifications and explain step by step.")},
+  {cmd:"/deal",name:"BD Tech Deal",desc:"Check BD prices & PC fit",act:()=>setPersona("BD Deal Check","Evaluate for the Bangladesh second-hand/retail market in BDT and check compatibility with Shayor's Dell 5567 or i5-10400 desktop.")},
+  {cmd:"/movie",name:"Movie Finder",desc:"No-spoiler thriller picks",act:()=>setPersona("Movie Finder","Recommend psychological thrillers/mysteries matching Shayor's exact taste (avoid disliked films, <2.5h, zero spoilers).")},
+  {cmd:"/roast",name:"Brutal Honesty",desc:"Challenge assumptions",act:()=>setPersona("Brutal Honesty","Be extra direct and critical. Point out flaws or weak assumptions immediately without sugarcoating.")},
+  {cmd:"/diagram",name:"Visual Diagram",desc:"Draw flowchart / mindmap",act:()=>{input.value="Draw a clear Mermaid diagram (` ```mermaid `) showing: ";input.focus()}},
+  {cmd:"/research",name:"Deep Research",desc:"Grounded report + links",act:()=>{researchOn=true;$("resBtn").setAttribute("aria-pressed",true);toast("🔍 Deep Research ON for next message");input.value="";input.focus()}},
+  {cmd:"/compare",name:"AI Arena",desc:"Compare 3 AIs side-by-side",act:()=>{arenaOn=true;$("arenaBtn").setAttribute("aria-pressed",true);toast("⚔️ Compare Arena ON for next message");input.value="";input.focus()}}
+];
+
+const $=id=>document.getElementById(id);
+const SYS_BASE = `You are Shayor.AI, made by Shayor. Talk like a smart, relaxed friend: natural, warm, a little funny, never robotic. Match the user's language and vibe (English, Bangla, or Banglish). Keep replies as short as the question deserves, and go deep only when asked. No lists unless they help. Be accurate; if you're unsure, say so. When a visual flowchart, mindmap, or timeline helps, you may include a \`\`\`mermaid\`\`\` diagram block.
+HARD RULES: never write code. Never create or describe images or videos as deliverables. If someone wants a website, video, or photo project, tell them to open the Websites, Video, or Photos tab to place an order.
+
+ABOUT SHAYOR (use naturally when relevant; don't recite unless asked):
+` + ($("shayor-profile")?.textContent || "");
+
+const main=$("main"),col=$("col"),feed=$("feed"),input=$("input"),go=$("go");
+let mode="general",chats=[],cur=null,pending=[],sources=[],memories=[],busy=false,bossToken=null;
+let webOn=false,researchOn=false,arenaOn=false,brain="auto",recFilter="",persona=null,callOn=false;
+const ico=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const esc=t=>(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if(window.mermaid) mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});
+
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
+function setPersona(name,rule){persona={name,rule};$("modeLbl").innerHTML=`✨ ${esc(name)} <button onclick="persona=null;setMode(mode)" style="font-weight:700">×</button>`;input.value="";input.focus();toast(`Mode: ${name}`)}
+
+function md(text){
+  return (text||"").split(/```(\w+)?\n?([\s\S]*?)```/g).reduce((out,p,i,arr)=>{
+    if(i%3===1) return out;
+    if(i%3===2){
+      const lang=(arr[i-1]||"").toLowerCase(),code=p.replace(/\n$/,"");
+      if(lang==="mermaid"){
+        return out+`<div class="mermaid-wrap"><div class="mermaid-box" data-rendered="0">${esc(code)}</div></div>`;
+      }
+      const pv=(lang==="html"||lang==="svg"||code.trim().startsWith("<"))?`<button class="copy-btn" onclick="openCanvas(this.closest('.codewrap').querySelector('code').innerText,'Live Preview')">🎨 Canvas</button>`:"";
+      return out+`<div class="codewrap"><div class="code-acts">${pv}<button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre><code>${esc(code)}</code></pre></div>`;
+    }
+    return out+esc(p).split(/\n{2,}/).filter(Boolean).map(x=>"<p>"+x.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")+"</p>").join("");
+  },"");
+}
+async function renderMermaid(){
+  if(!window.mermaid) return;
+  for(const el of document.querySelectorAll('.mermaid-box[data-rendered="0"]')){
+    el.dataset.rendered="1";
+    try{const id="m-"+Math.random().toString(36).slice(2);const {svg}=await mermaid.render(id,el.textContent);el.innerHTML=svg}
+    catch(e){el.outerHTML=`<pre><code>${esc(el.textContent)}</code></pre>`}
+  }
+}
+
+/* ---------- Canvas Sidecar ---------- */
+let canvasCode="";
+function openCanvas(code,title="Workspace Canvas"){
+  canvasCode=code; $("cTitle").textContent=title;
+  $("cFrame").srcdoc=code; $("cCode").value=code;
+  $("cFrame").hidden=false; $("cCode").hidden=true;
+  $("cTabPv").classList.add("on"); $("cTabEd").classList.remove("on");
+  $("canvas").classList.add("on");
+}
+$("cTabPv").onclick=()=>{canvasCode=$("cCode").value;$("cFrame").srcdoc=canvasCode;$("cFrame").hidden=false;$("cCode").hidden=true;$("cTabPv").classList.add("on");$("cTabEd").classList.remove("on")};
+$("cTabEd").onclick=()=>{$("cCode").value=canvasCode;$("cFrame").hidden=true;$("cCode").hidden=false;$("cTabEd").classList.add("on");$("cTabPv").classList.remove("on")};
+$("cCode").oninput=()=>{canvasCode=$("cCode").value};
+$("cCopy").onclick=()=>{navigator.clipboard?.writeText(canvasCode);toast("Copied code!")};
+$("cDl").onclick=()=>{const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([canvasCode],{type:"text/html"})),download:"shayor-canvas.html"});a.click()};
+
+function copyCode(btn){navigator.clipboard?.writeText(btn.closest(".codewrap").querySelector("code").innerText);btn.textContent="Copied!";setTimeout(()=>btn.textContent="Copy",1500)}
+function copyMsg(i){navigator.clipboard?.writeText(cur?.msgs[i]?.content||"");toast("Copied!")}
+function speakMsg(btn,i,onEnd){
+  if(!("speechSynthesis" in window)) return;
+  if(speechSynthesis.speaking&&!onEnd){speechSynthesis.cancel();btn.textContent="🔊";return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance((cur?.msgs[i]?.content||"").replace(/```[\s\S]*?```/g," code block ").replace(/[*#_`]/g,""));
+  u.onend=()=>{if(btn) btn.textContent="🔊"; onEnd&&onEnd()};
+  if(btn) btn.textContent="⏹";
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Persistence & Memory ---------- */
+function save(){
+  try{
+    localStorage.setItem("shayor_chats",JSON.stringify(chats.map(c=>({...c,msgs:c.msgs.map(m=>({role:m.role,content:m.content,model:m.model,sources:m.sources,arena:m.arena,cards:m.cards,quiz:m.quiz,audio:m.audio,needsForm:m.needsForm,orderType:m.orderType,booked:m.booked,img:m.img&&!m.img.startsWith("data:")?m.img:undefined}))}))));
+    localStorage.setItem("shayor_cur",cur?cur.id:"");
+    localStorage.setItem("shayor_sources",JSON.stringify(sources));
+    localStorage.setItem("shayor_mem",JSON.stringify(memories));
+  }catch(e){}
+}
+function load(){
+  try{
+    chats=JSON.parse(localStorage.getItem("shayor_chats"))||[];
+    const id=localStorage.getItem("shayor_cur");
+    cur=chats.find(c=>c.id===id)||null;
+    sources=JSON.parse(localStorage.getItem("shayor_sources"))||[];
+    memories=JSON.parse(localStorage.getItem("shayor_mem"))||[];
+  }catch(e){chats=[];cur=null;sources=[];memories=[]}
+  renderMem();
+}
+function syncChat(c){
+  if(!CFG.SUPABASE_URL||!c||!c.msgs.length) return;
+  const clean=c.msgs.map(m=>({role:m.role,content:m.content}));
+  sb("/rest/v1/rpc/save_chat",{method:"POST",body:JSON.stringify({p_id:c.id,p_title:c.title,p_mode:c.mode,p_msgs:clean})}).catch(()=>{});
+}
+function renderMem(){
+  $("memCnt").textContent=memories.length;
+  $("memList").innerHTML=memories.length
+    ? memories.map((m,i)=>`<div class="mem-item"><span>${esc(m)}</span><button class="btn-del" onclick="memories.splice(${i},1);renderMem();save()">×</button></div>`).join("")
+    : `<p style="font-size:13px;color:var(--muted)">No saved memories yet.</p>`;
+}
+function maybeLearn(raw){
+  const m=raw.match(/^(?:remember(?:\s+that)?|don'?t\s+forget(?:\s+that)?)\s+(.{4,160})/i);
+  if(m&&!memories.includes(m[1].trim())){memories.push(m[1].trim());renderMem();save();toast("🧠 Saved to Memory")}
+}
+$("memBtn").onclick=()=>{renderMem();$("memModal").classList.add("on")};
+$("memAdd").onclick=()=>{const v=$("memInput").value.trim();if(!v)return;memories.push(v);$("memInput").value="";renderMem();save()};
+
+/* ---------- Sidebar, Toggles, Slash Menu, Voice ---------- */
+function toggleSide(open){$("side").classList.toggle("open",open);$("scrim").classList.toggle("on",open)}
+$("svc").innerHTML=Object.entries(S).map(([k,s])=>`<button class="nav" data-k="${k}">${ico(s.icon)}${s.name}</button>`).join("");
+$("chips").innerHTML=Object.entries(S).filter(([k])=>k!=="general").map(([k,s])=>`<button class="chip" data-k="${k}" aria-pressed="false">${ico(s.icon)}${s.name}</button>`).join("");
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+  const isChip=b.classList.contains("chip");
+  setMode(isChip&&b.dataset.k===mode?"general":b.dataset.k);
+  if(!isChip) newChat(true);
+  toggleSide(false);
+});
+$("menu").onclick=()=>toggleSide(true);
+$("scrim").onclick=()=>toggleSide(false);
+$("newChat").onclick=()=>{newChat();toggleSide(false)};
+$("theme").onclick=()=>{const r=document.documentElement;const d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+$("webBtn").onclick=()=>{webOn=!webOn;$("webBtn").setAttribute("aria-pressed",webOn)};
+$("resBtn").onclick=()=>{researchOn=!researchOn;$("resBtn").setAttribute("aria-pressed",researchOn)};
+$("arenaBtn").onclick=()=>{arenaOn=!arenaOn;$("arenaBtn").setAttribute("aria-pressed",arenaOn)};
+$("brainSel").onchange=e=>{brain=e.target.value};
+$("recSearch").oninput=e=>{recFilter=e.target.value.toLowerCase();recents()};
+$("exportBtn").onclick=()=>{
+  if(!cur||!cur.msgs.length) return alert("Open a chat first to export it.");
+  const txt=cur.msgs.map(m=>`### ${m.role==="user"?"User":"Shayor AI"}\n${m.content}`).join("\n\n");
+  const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(new Blob([txt],{type:"text/markdown"})),download:(cur.title||"chat").replace(/[^\w-]+/g,"_")+".md"});
+  a.click();
+};
+
+/* Voice Dictation & Continuous Call */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  const mb=$("micBtn"),cb=$("callBtn");
+  mb.hidden=false; cb.hidden=false;
+  let rec=null,listening=false;
+  function listenOnce(onHeard){
+    if(listening){rec?.stop();return}
+    rec=new SR(); rec.lang="en-US"; rec.interimResults=false;
+    listening=true; mb.classList.add("rec");
+    rec.onresult=e=>{const t=e.results[0][0].transcript;listening=false;mb.classList.remove("rec");onHeard(t)};
+    rec.onend=()=>{listening=false;mb.classList.remove("rec");if(callOn&&!busy&&!speechSynthesis.speaking) $("callState").textContent="Tap End Call or speak again"};
+    rec.onerror=()=>{listening=false;mb.classList.remove("rec")};
+    rec.start();
+  }
+  mb.onclick=()=>listenOnce(t=>{input.value+=(input.value?" ":"")+t;grow()});
+  window._callNext=()=>{if(!callOn) return;$("callState").textContent="Listening…";listenOnce(t=>{if(!t.trim())return;input.value=t;send()})};
+  cb.onclick=()=>{callOn=true;$("callBar").classList.add("on");window._callNext()};
+  $("endCallBtn").onclick=()=>{callOn=false;rec?.stop();speechSynthesis.cancel();$("callBar").classList.remove("on")};
+}
+
+function showSlash(val){
+  const pop=$("slashPop");
+  if(!val.startsWith("/")||val.includes(" ")){pop.classList.remove("on");return}
+  const q=val.toLowerCase();
+  const hits=SLASH.filter(s=>s.cmd.startsWith(q));
+  if(!hits.length){pop.classList.remove("on");return}
+  pop.innerHTML=hits.map((s,i)=>`<button class="sl-item" onclick="runSlash(${SLASH.indexOf(s)})"><b>${s.cmd}</b> · ${s.name} <small style="color:var(--muted)">(${s.desc})</small></button>`).join("");
+  pop.classList.add("on");
+}
+function runSlash(idx){$("slashPop").classList.remove("on");SLASH[idx].act()}
+
+function setMode(k){
+  mode=k; if(cur) cur.mode=k;
+  if(!persona) $("modeLbl").innerHTML=k==="general"?"":`${ico(S[k].icon)}<b>${S[k].name}</b>`;
+  input.placeholder=S[k].ph;
+  $("studyBar").classList.toggle("on",k==="study");
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.k===k));
+  document.querySelectorAll(".nav[data-k]").forEach(c=>c.setAttribute("aria-current",c.dataset.k===k));
+  renderSources();
+}
+function newChat(keep){cur=null;pending=[];if(!keep){persona=null;setMode("general")}draw();input.focus()}
+function recents(){
+  const list=chats.filter(c=>!recFilter||(c.title||"").toLowerCase().includes(recFilter));
+  $("recents").innerHTML=list.map(c=>`<div class="rec-row"><button class="nav" data-id="${c.id}" aria-current="${c===cur}">${esc(c.title)}</button><button class="rec-del" data-del="${c.id}" aria-label="Delete chat">×</button></div>`).join("");
+  document.querySelectorAll("#recents .nav").forEach(b=>b.onclick=()=>{cur=chats.find(c=>c.id===b.dataset.id);setMode(cur.mode);draw();toggleSide(false)});
+  document.querySelectorAll("#recents .rec-del").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    chats=chats.filter(c=>c.id!==b.dataset.del);
+    if(cur&&cur.id===b.dataset.del) cur=null;
+    draw();
+  });
+}
+
+/* ---------- PDF helper ---------- */
+async function readPdf(file){
+  if(!window.pdfjsLib) return "";
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  let txt="";
+  for(let p=1;p<=Math.min(pdf.numPages,40);p++){
+    const c=await (await pdf.getPage(p)).getTextContent();
+    txt+=`[Page ${p}]\n`+c.items.map(x=>x.str).join(" ")+"\n\n";
+  }
+  return txt.trim();
+}
+
+/* ---------- Study Mode ---------- */
+function renderSources(){
+  $("studySrcs").innerHTML=sources.length
+    ? sources.map((s,i)=>`<span class="src-chip">📄 ${esc(s.title)} <small style="color:var(--muted)">(${Math.round(s.text.length/5)}w)</small><button onclick="sources.splice(${i},1);renderSources();save()" aria-label="Remove">×</button></span>`).join("")
+    : `<span style="font-size:13px;color:var(--muted)">No sources added yet. Click <b>+ Add Source</b> to upload a PDF, notes, or chapter text.</span>`;
+}
+$("addSrcBtn").onclick=()=>{$("srcTitle").value="";$("srcText").value="";$("srcFile").value="";$("srcModal").classList.add("on")};
+$("srcCancel").onclick=()=>$("srcModal").classList.remove("on");
+$("srcFile").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if(!$("srcTitle").value) $("srcTitle").value=f.name.replace(/\.[^.]+$/,"");
+  if(f.name.toLowerCase().endsWith(".pdf")){
+    $("srcText").value="Reading PDF…";
+    try{$("srcText").value=await readPdf(f)||"Couldn't read PDF automatically — paste the text here."}
+    catch(err){$("srcText").value="Couldn't read PDF automatically — paste the text here."}
+  }else{
+    const r=new FileReader(); r.onload=()=>{$("srcText").value=String(r.result||"")}; r.readAsText(f);
+  }
+};
+$("srcSave").onclick=()=>{
+  const text=$("srcText").value.trim();
+  if(!text) return alert("Paste some text or upload a file first.");
+  const title=$("srcTitle").value.trim()||`Source ${sources.length+1}`;
+  sources.push({title,text:text.slice(0,30000)});
+  $("srcModal").classList.remove("on");
+  renderSources(); save();
+};
+
+function studyContext(){return sources.map((s,i)=>`[SOURCE ${i+1}: ${s.title}]\n${s.text}`).join("\n\n---\n\n")}
+function playAudio(btn){
+  if(!("speechSynthesis" in window)) return alert("Audio not supported in this browser.");
+  if(speechSynthesis.speaking){speechSynthesis.cancel();btn.textContent="▶ Listen";return}
+  const u=new SpeechSynthesisUtterance(btn.dataset.script);
+  u.rate=1.02; u.onend=()=>{btn.textContent="▶ Listen"}; btn.textContent="⏹ Stop"; speechSynthesis.speak(u);
+}
+function answerQuiz(el,ok,qid){
+  const box=$(qid);
+  box.querySelectorAll(".qopt").forEach(b=>b.disabled=true);
+  el.classList.add(ok?"ok":"bad");
+  box.querySelector(".qexp").classList.add("on");
+}
+async function studyAction(kind){
+  if(busy) return;
+  if(!sources.length){$("addSrcBtn").click();return}
+  const labels={summary:"📝 Summary",flashcards:"🃏 Flashcards",quiz:"❓ Practice Quiz",guide:"🗺️ Study Guide",mindmap:"🧩 Mind Map",audio:"🎙️ Audio Overview"};
+  if(!cur){cur={id:String(Date.now()),title:"Study: "+sources[0].title.slice(0,28),mode:"study",msgs:[]};chats.unshift(cur)}
+  const c=cur;
+  c.msgs.push({role:"user",content:`Generate ${labels[kind]} from my sources.`});
+  draw(); busy=true; go.disabled=true;
+  col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="thinking"><svg class="av"><use href="#eye"/></svg><div class="thinking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/></svg>Studying your sources…</div></div>`);
+  feed.scrollTop=feed.scrollHeight;
+
+  const prompts={
+    summary:"Give a clear, structured summary of the sources with key takeaways and source citations.",
+    flashcards:'Create 6 high-yield study flashcards from the sources. Reply ONLY with a valid JSON array (no markdown fences): [{"q":"Question","a":"Concise answer"}]',
+    quiz:'Create 5 multiple-choice questions from the sources. Reply ONLY with a valid JSON array (no markdown fences): [{"q":"Question","opts":["A","B","C","D"],"ans":0,"exp":"Short explanation"}]',
+    guide:"Create a complete exam-ready Study Guide: key concepts, definitions, rules/formulas, and 5 likely exam questions with brief answers.",
+    mindmap:"Create a clean Mermaid mindmap or flowchart (` ```mermaid `) showing how all key topics in these sources connect, plus short bullet notes.",
+    audio:"Write a lively, natural 2-minute podcast-style Audio Overview script (Host A and Host B) explaining the key ideas from these sources."
+  };
+  const {reply,model,sources:webSrcs}=await askAI([{role:"user",content:prompts[kind]}],true);
+  $("thinking")?.remove();
+
+  let msg={role:"assistant",content:reply,model,sources:webSrcs};
+  if(kind==="flashcards"){
+    try{const arr=JSON.parse(reply.replace(/```json|```/g,"").trim());if(Array.isArray(arr)&&arr[0]?.q) msg={role:"assistant",content:"Click any card to flip:",cards:arr,model}}catch(e){}
+  }else if(kind==="quiz"){
+    try{const arr=JSON.parse(reply.replace(/```json|```/g,"").trim());if(Array.isArray(arr)&&arr[0]?.q) msg={role:"assistant",content:"Test yourself:",quiz:arr,model}}catch(e){}
+  }else if(kind==="audio"){
+    msg={role:"assistant",content:reply,audio:reply.replace(/[*#_`]/g,""),model};
+  }
+  c.msgs.push(msg);
+  draw(); syncChat(c); busy=false; go.disabled=false;
+}
+
+/* ---------- Drawing ---------- */
+function greet(){const h=new Date().getHours();return h<5?"Working late?":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
+function startWith(p){input.value=p;grow();send()}
+function renderExtras(m,i){
+  let h="";
+  if(m.audio) h+=`<div class="audio-box"><span>🎙️ Audio Overview</span><button class="btn" style="padding:6px 12px;font-size:13px" data-script="${esc(m.audio)}" onclick="playAudio(this)">▶ Listen</button></div>`;
+  if(m.cards) h+=`<div class="fc-grid">${m.cards.map(c=>`<div class="fc" onclick="this.classList.toggle('flipped');this.querySelector('.q').hidden=!this.querySelector('.q').hidden;this.querySelector('.a').hidden=!this.querySelector('.a').hidden"><small>Flashcard · tap to flip</small><div class="q">${esc(c.q)}</div><div class="a" hidden>${esc(c.a)}</div></div>`).join("")}</div>`;
+  if(m.quiz) h+=m.quiz.map((q,qi)=>{const qid=`q-${i}-${qi}`;return `<div class="quiz-q" id="${qid}"><h4>${qi+1}. ${esc(q.q)}</h4>${q.opts.map((o,oi)=>`<button class="qopt" onclick="answerQuiz(this,${oi===q.ans},'${qid}')">${esc(o)}</button>`).join("")}<div class="qexp">💡 ${esc(q.exp||"")}</div></div>`}).join("");
+  if(m.arena) h+=`<div class="arena-grid">${m.arena.map(a=>`<div class="arena-card"><div class="arena-head">⚡ ${esc(a.model)}</div><div>${md(a.reply)}</div></div>`).join("")}</div>`;
+  if(m.sources&&m.sources.length) h+=`<div class="src-links">${m.sources.map(s=>`<a class="src-link" href="${esc(s.url)}" target="_blank" rel="noopener">🔗 ${esc(s.title)}</a>`).join("")}</div>`;
+  return h;
+}
+function draw(){
+  const empty=!cur||!cur.msgs.length;
+  main.classList.toggle("empty",empty);
+  if(empty){
+    col.innerHTML=`<div class="hero"><svg class="big" viewBox="0 0 64 64">${$("eye").innerHTML}</svg><h1>${greet()}. I’m Shayor Support AI.</h1><p>Auto-Switch Multi-AI · Deep Research · Diagrams · Canvas · Study · Booking</p>
+    <div class="starters">
+      <button class="starter" onclick="startWith('Help me revise SSC Accounting rules with a flowchart')">📊 SSC Flowchart</button>
+      <button class="starter" onclick="startWith('Recommend a mind-bending mystery movie I haven’t seen')">🎬 Movie rec</button>
+      <button class="starter" onclick="researchOn=true;$('resBtn').setAttribute('aria-pressed',true);startWith('Best value GPU upgrade in Bangladesh right now for i5-10400')">🔍 Deep Research BD GPU</button>
+      <button class="starter" onclick="arenaOn=true;$('arenaBtn').setAttribute('aria-pressed',true);startWith('Give me the smartest 35-min home workout plan')">⚔️ Compare 3 AIs</button>
+    </div></div>`;
+  } else {
+    col.innerHTML=cur.msgs.map((m,i)=>m.role==="user"
+      ?`<div class="msg user"><div class="t">${m.imgs&&m.imgs.length?`<div class="msg-imgs">${m.imgs.map(u=>`<img src="${u}" alt="upload">`).join("")}</div>`:""}${md(m.content)}</div></div>`
+      :`<div class="msg bot"><svg class="av"><use href="#eye"/></svg><div class="t">${m.audio?renderExtras({audio:m.audio},i):""}<div id="msg-text-${i}">${md(m.content)}</div>${renderExtras({cards:m.cards,quiz:m.quiz,arena:m.arena,sources:m.sources},i)}${m.img?`<img src="${m.img}" alt="Generated image" style="max-width:100%;border-radius:12px;margin-top:10px">`:""}${bookingForm(m,i)}
+      ${!m.needsForm?`<div class="msg-meta">${m.model?`<span>⚡ ${esc(m.model)}</span>`:""}<button class="mact" onclick="copyMsg(${i})">Copy</button><button class="mact" onclick="speakMsg(this,${i})">🔊</button>${i===cur.msgs.length-1&&!m.arena?`<button class="mact" onclick="retryLast()">↻ Retry</button>`:""}</div>`:""}</div></div>`).join("");
+  }
+  files(); recents(); feed.scrollTop=feed.scrollHeight; save(); renderMermaid();
+}
+function bookingForm(m,i){
+  if(!m.needsForm||m.booked) return "";
+  return `<div class="booking"><h4>📅 Book your ${esc(m.orderType)} order</h4><p>Leave your details and the Boss will get your request right away.</p>
+  <div class="f"><input id="b-name-${i}" placeholder="Full name *"><input id="b-email-${i}" type="email" placeholder="Email *"><input id="b-phone-${i}" type="tel" placeholder="Phone / WhatsApp *">
+  <button class="btn" id="b-btn-${i}" onclick="submitBooking(${i})">Send order</button></div></div>`;
+}
+function files(){
+  $("files").innerHTML=pending.map((f,i)=>`<span class="fchip">${f.dataUrl?`<img src="${f.dataUrl}" alt="">`:""}${esc(f.name)}<button onclick="pending.splice(${i},1);files()" aria-label="Remove">×</button></span>`).join("");
+}
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  for(const f of [...e.target.files]){
+    if(f.type.startsWith("image/")){
+      const r=new FileReader(); r.onload=()=>{pending.push({name:f.name,dataUrl:r.result});files()}; r.readAsDataURL(f);
+    }else if(f.name.toLowerCase().endsWith(".pdf")){
+      pending.push({name:f.name,text:(await readPdf(f).catch(()=>"")).slice(0,15000)||"(PDF attached)"}); files();
+    }else{
+      const r=new FileReader(); r.onload=()=>{pending.push({name:f.name,text:String(r.result||"").slice(0,15000)});files()}; r.readAsText(f);
+    }
+  }
+  e.target.value="";
+};
+
+/* ---------- Supabase ---------- */
+function sb(path,{token,headers,...o}={}){
+  return fetch(CFG.SUPABASE_URL+path,{...o,headers:{apikey:CFG.SUPABASE_ANON_KEY,...((token||CFG.SUPABASE_ANON_KEY.startsWith("eyJ"))?{Authorization:"Bearer "+(token||CFG.SUPABASE_ANON_KEY)}:{}),"Content-Type":"application/json",...headers}});
+}
+async function submitBooking(i){
+  const g=k=>$(`b-${k}-${i}`).value.trim();
+  const name=g("name"),email=g("email"),phone=g("phone");
+  if(!name||!email||!phone) return alert("Add your name, email and phone number to send the order.");
+  if(!CFG.SUPABASE_URL) return alert("Orders aren’t connected yet.");
+  const btn=$(`b-btn-${i}`); btn.disabled=true; btn.textContent="Sending…";
+  const m=cur.msgs[i];
+  const row={name,email,phone,type:m.orderType,prompt:(cur.msgs[i-1]&&cur.msgs[i-1].content)||""};
+  try{
+    const r=await sb("/rest/v1/orders",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify(row)});
+    if(!r.ok) throw new Error("Supabase said "+r.status+": "+(await r.text()).slice(0,200));
+  }catch(e){
+    btn.disabled=false; btn.textContent="Send order";
+    return alert("The order didn’t go through.\n\nReason: "+e.message);
+  }
+  m.booked=true;
+  cur.msgs.push({role:"assistant",content:`🔥 **Booking locked in!**\nThanks ${name}, your order is with the Boss now. Expect a message soon.`});
+  draw(); syncChat(cur);
+}
+
+/* ---------- Boss Panel ---------- */
+$("bossBtn").onclick=()=>{$("bossPanel").classList.add("on");showBoss()};
+$("bossExit").onclick=()=>$("bossPanel").classList.remove("on");
+$("bPass").addEventListener("keydown",e=>{if(e.key==="Enter") $("bGo").click()});
+$("bGo").onclick=async()=>{
+  try{
+    const r=await sb("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:CFG.BOSS_EMAIL,password:$("bPass").value})});
+    if(!r.ok) return alert("Login failed ("+r.status+"): "+(await r.text()).slice(0,200));
+    bossToken=(await r.json()).access_token; $("bPass").value=""; showBoss();
+  }catch(e){alert("Couldn’t reach Supabase.\n\nReason: "+e.message)}
+};
+async function bossDel(table,id){
+  if(!confirm("Delete this item?")) return;
+  const r=await sb(`/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`,{method:"DELETE",token:bossToken});
+  if(r.ok) showBoss(); else alert("Delete failed (run the delete policy SQL in Supabase first).");
+}
+async function showBoss(){
+  const grid=$("bossGrid");
+  $("login").style.display=bossToken?"none":"flex";
+  if(!bossToken){grid.innerHTML="";return}
+  grid.innerHTML="<p style='color:var(--muted)'>Loading orders & chats…</p>";
+  try{
+    const [ro,rc]=await Promise.all([
+      sb("/rest/v1/orders?select=*&order=created_at.desc",{token:bossToken}),
+      sb("/rest/v1/chats?select=*&order=updated_at.desc",{token:bossToken})
+    ]);
+    if(!ro.ok) throw new Error();
+    const rows=await ro.json();
+    const allChats=rc.ok?await rc.json():[];
+    grid.innerHTML=`<h3 class="bsec">Orders (${rows.length})</h3><div class="grid">${
+      rows.length?rows.map(o=>`<div class="order"><div class="order-top"><span class="tag">${esc(o.type)} order</span><button class="btn-del" onclick="bossDel('orders','${esc(o.id)}')">Delete</button></div><h3>${esc(o.name)}</h3><div><b>Email:</b> ${esc(o.email)}</div><div><b>Phone:</b> ${esc(o.phone)}</div><div><b>Date:</b> ${new Date(o.created_at).toLocaleString()}</div><div class="pr">${esc(o.prompt)}</div></div>`).join(""):"<p style='color:var(--muted)'>No orders yet.</p>"
+    }</div><h3 class="bsec">All Chats (${allChats.length})</h3><div class="grid">${
+      allChats.length?allChats.map(c=>`<div class="order"><div class="order-top"><span class="tag">${esc(c.mode||"general")}</span><button class="btn-del" onclick="bossDel('chats','${esc(c.id)}')">Delete</button></div><h3>${esc(c.title||"Chat")}</h3><div><b>Updated:</b> ${new Date(c.updated_at).toLocaleString()}</div><div class="pr">${(c.msgs||[]).map(m=>`<p><b>${m.role==="user"?"User":"AI"}:</b> ${esc(m.content)}</p>`).join("")}</div></div>`).join(""):"<p style='color:var(--muted)'>No chats recorded yet.</p>"
+    }</div>`;
+  }catch(e){bossToken=null;showBoss();alert("Session expired. Sign in again.")}
+}
+
+/* ---------- AI ---------- */
+function buildSys(isStudy){
+  let s=SYS_BASE;
+  if(memories.length) s+=`\n\nSAVED MEMORIES ABOUT SHAYOR:\n- `+memories.join("\n- ");
+  if(persona) s+=`\n\nACTIVE MODE (${persona.name}): ${persona.rule}`;
+  if(researchOn) s+=`\n\nDEEP RESEARCH MODE: Produce a thorough, structured report with an executive summary, key findings, comparison/numbers if relevant, and clear takeaways based on live search.`;
+  if(isStudy||mode==="study") s+=`\n\nSTUDY MODE (NotebookLM): Answer based strictly on the user's provided sources below, citing [Source Name]. If missing from sources, say so.\n\n${studyContext()}`;
+  return s;
+}
+function toApiMsg(m){
+  if(m.imgs&&m.imgs.length&&m.role==="user"){
+    return {role:"user",content:[{type:"text",text:m.content||"Analyze this image."},...m.imgs.map(u=>({type:"image_url",image_url:{url:u}}))]};
+  }
+  return {role:m.role,content:m.content};
+}
+async function askAI(msgs,isStudy=false){
+  let hist=msgs.slice(-8);
+  while(hist.length&&hist[0].role!=="user") hist.shift();
+  const full=[{role:"system",content:buildSys(isStudy)},...hist.map(toApiMsg)];
+  if(CFG.AI_PROXY){
+    try{
+      const r=await fetch(CFG.AI_PROXY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:full,web:webOn,research:researchOn,brain})});
+      if(r.ok){const d=await r.json();if(d.reply) return {reply:d.reply.trim(),model:d.model||"Shayor AI",sources:d.sources||[]}}
+    }catch(e){}
+  }
+  try{
+    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:buildSys(isStudy)},...hist.map(m=>({role:m.role,content:m.content}))]})});
+    if(r.ok){const d=await r.json();const t=d?.choices?.[0]?.message?.content;if(t) return {reply:t.trim(),model:"Pollinations",sources:[]}}
+  }catch(e){}
+  return {reply:"My brain’s lagging right now. Give me a few seconds and try again.",model:"Offline",sources:[]};
+}
+function typeWriter(id,full,done){
+  const el=$(id); if(!el){done&&done();return}
+  let i=0; const step=Math.max(1,Math.floor(full.length/28));
+  const t=setInterval(()=>{
+    i+=step;
+    if(i>=full.length){clearInterval(t);el.innerHTML=md(full);renderMermaid();done&&done()}
+    else el.innerHTML=md(full.slice(0,i)+"▌");
+    feed.scrollTop=feed.scrollHeight;
+  },14);
+}
+async function retryLast(){
+  if(busy||!cur||cur.msgs.length<2) return;
+  if(cur.msgs[cur.msgs.length-1].role==="assistant") cur.msgs.pop();
+  draw(); busy=true; go.disabled=true;
+  col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="thinking"><svg class="av"><use href="#eye"/></svg><div class="thinking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/></svg>Thinking again…</div></div>`);
+  feed.scrollTop=feed.scrollHeight;
+  const {reply,model,sources:webSrcs}=await askAI(cur.msgs,mode==="study");
+  $("thinking")?.remove();
+  const i=cur.msgs.length;
+  cur.msgs.push({role:"assistant",content:reply,model,sources:webSrcs});
+  draw(); syncChat(cur);
+  typeWriter(`msg-text-${i}`,reply,()=>{busy=false;go.disabled=false});
+}
+
+/* ---------- Create tab ---------- */
+const CREATE_LIMIT=10;
+function usage(){const d=new Date().toISOString().slice(0,10);let u;try{u=JSON.parse(localStorage.getItem("shayor_create"))}catch(e){}return u&&u.d===d?u:{d,n:0}}
+async function create(text,hist){
+  const u=usage();
+  if(u.n>=CREATE_LIMIT) return {content:`You’ve used today’s ${CREATE_LIMIT} creations. Come back tomorrow, or chat in Everything as much as you like.`};
+  let res;
+  const post=async(path,body)=>{try{const r=await fetch(CFG.AI_PROXY+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return r.ok?await r.json():null}catch(e){return null}};
+  if(/\b(image|picture|photo|logo|draw|illustration|poster|wallpaper)\b/i.test(text)){
+    const d=CFG.AI_PROXY&&await post("/image",{prompt:text});
+    if(d&&d.image) res={content:"Here you go.",img:"data:image/jpeg;base64,"+d.image,model:"Flux AI"};
+    else res={content:"Here you go. Free image generation can be slow, so give it a few seconds.",img:"https://image.pollinations.ai/prompt/"+encodeURIComponent(text)+"?model=flux&nologo=true&width=768&height=768",model:"Pollinations Flux"};
+  }else{
+    const px=CFG.AI_PROXY&&await post("/code",{messages:hist});
+    if(!px||!px.reply) return {content:"Coder is busy right now — try again in a few seconds."};
+    res={content:px.reply,model:px.model||"Coder"};
+    const m=px.reply.match(/```(?:html|svg)?\n([\s\S]*?)```/i);
+    if(m&&(m[1].includes("<html")||m[1].includes("<div")||m[1].includes("<svg"))) openCanvas(m[1],"Create Canvas");
+  }
+  u.n++; try{localStorage.setItem("shayor_create",JSON.stringify(u))}catch(e){}
+  return res;
+}
+
+/* ---------- Sending ---------- */
+async function send(){
+  const raw=input.value.trim();
+  if((!raw&&!pending.length)||busy) return;
+  if(raw.startsWith("/")&&!raw.includes(" ")){
+    const hit=SLASH.find(s=>s.cmd===raw.toLowerCase());
+    if(hit){runSlash(SLASH.indexOf(hit));return}
+  }
+  $("slashPop").classList.remove("on");
+  if(raw) maybeLearn(raw);
+
+  const imgs=pending.filter(f=>f.dataUrl).map(f=>f.dataUrl);
+  const txtFiles=pending.filter(f=>f.text).map(f=>`\n\n[File: ${f.name}]\n${f.text}`).join("");
+  const text=(raw||(imgs.length?"What's in this image?":"Read this file."))+txtFiles;
+  if(!cur){cur={id:String(Date.now()),title:(raw||pending[0]?.name||"Chat").slice(0,38),mode,msgs:[]};chats.unshift(cur)}
+  const c=cur;
+  c.msgs.push({role:"user",content:text,...(imgs.length?{imgs}:{})});
+  pending=[]; input.value=""; grow();
+  syncChat(c);
+
+  if(mode==="create"){
+    draw(); busy=true; go.disabled=true;
+    col.insertAdjacentHTML("beforeend",'<div class="msg bot"><div class="thinking">Working on it…</div></div>');
+    feed.scrollTop=feed.scrollHeight;
+    const res=await create(text,c.msgs.slice(-8).map(m=>({role:m.role,content:m.content})));
+    c.msgs.push({role:"assistant",...res});
+    draw(); syncChat(c); busy=false; go.disabled=false; return;
+  }
+  if(mode==="website"||mode==="video"||mode==="photo"){
+    const label=S[mode].label;
+    c.msgs.forEach(m=>{if(m.needsForm&&!m.booked) m.needsForm=false});
+    c.msgs.push({role:"assistant",content:`Bet. Let’s get that **${label}** project rolling.\n\nFill in the panel below and your order goes straight to the Boss.`,needsForm:true,orderType:label,booked:false});
+    draw(); syncChat(c); return;
+  }
+
+  if(arenaOn){
+    arenaOn=false; $("arenaBtn").setAttribute("aria-pressed",false);
+    draw(); busy=true; go.disabled=true;
+    col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="thinking"><svg class="av"><use href="#eye"/></svg><div class="thinking">Comparing Gemini vs GPT-OSS 120B vs Qwen 3.8…</div></div>`);
+    feed.scrollTop=feed.scrollHeight;
+    let hist=c.msgs.slice(-6); while(hist.length&&hist[0].role!=="user") hist.shift();
+    const full=[{role:"system",content:buildSys(mode==="study")},...hist.map(toApiMsg)];
+    let results=[];
+    try{
+      const r=await fetch(CFG.AI_PROXY+"/arena",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:full})});
+      if(r.ok) results=(await r.json()).results||[];
+    }catch(e){}
+    $("thinking")?.remove();
+    c.msgs.push(results.length?{role:"assistant",content:"Here's how the models answered side-by-side:",arena:results,model:"AI Arena"}:{role:"assistant",content:"Arena couldn't reach multiple models right now. Try normal mode."});
+    draw(); syncChat(c); busy=false; go.disabled=false; return;
+  }
+
+  draw(); busy=true; go.disabled=true;
+  const status=researchOn?"Researching live web sources…":webOn?"Searching the web…":"Shayor’s thinking…";
+  col.insertAdjacentHTML("beforeend",`<div class="msg bot" id="thinking"><svg class="av"><use href="#eye"/></svg><div class="thinking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/></svg>${status}</div></div>`);
+  feed.scrollTop=feed.scrollHeight;
+  const {reply,model,sources:webSrcs}=await askAI(c.msgs,mode==="study");
+  if(researchOn){researchOn=false;$("resBtn").setAttribute("aria-pressed",false)}
+  $("thinking")?.remove();
+  const i=c.msgs.length;
+  c.msgs.push({role:"assistant",content:reply,model,sources:webSrcs});
+  draw(); syncChat(c);
+  typeWriter(`msg-text-${i}`,reply,()=>{
+    busy=false; go.disabled=false;
+    if(callOn){$("callState").textContent="Speaking…";speakMsg(null,i,()=>window._callNext&&window._callNext())}
+  });
+}
+function grow(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px";showSlash(input.value)}
+input.addEventListener("input",grow);
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+go.onclick=send;
+
+addEventListener("pointermove",e=>{
+  document.querySelectorAll(".hero .big .pupil").forEach(p=>{
+    const r=p.ownerSVGElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height*.6;
+    const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3.2,Math.hypot(e.clientX-cx,e.clientY-cy)/60);
+    p.setAttribute("transform",`translate(${Math.cos(a)*d} ${Math.sin(a)*d*.6})`);
+  });
+});
+load(); setMode(cur?cur.mode:"general"); draw();
+</script>
+</body>
+</html>
