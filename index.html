@@ -647,7 +647,7 @@ let activeAbort=null,autoScroll=true,page="chat";
 const seenMsgIds=new Set();
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const esc=t=>(t||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 if(window.mermaid) mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});
 
 feed.addEventListener("scroll",()=>{autoScroll=feed.scrollHeight-feed.scrollTop-feed.clientHeight<60});
